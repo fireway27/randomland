@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>도파민 랜덤 여행 실행판</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<style>
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css");
+
+:root{
+  --bg:#0a0712;
+  --panel:#140e22;
+  --panel-2:#1b1330;
+  --line:#2c2046;
+  --ink:#f4eefb;
+  --muted:#9b8fb8;
+  --mag:#ff2d92;     /* hot magenta */
+  --cyan:#21e6ff;    /* electric cyan */
+  --lime:#c6ff3d;    /* acid lime */
+  --gold:#ffcf3d;    /* prize gold */
+  --rad:18px;
+  --shadow:0 18px 50px -20px rgba(0,0,0,.8);
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:"Pretendard",system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(900px 500px at 12% -8%, rgba(255,45,146,.18), transparent 60%),
+    radial-gradient(800px 500px at 92% 0%, rgba(33,230,255,.15), transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  min-height:100dvh;
+}
+
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px 80px;}
+
+/* ---------- HERO ---------- */
+.hero{
+  position:relative;
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:34px 30px 30px;
+  overflow:hidden;
+  background:linear-gradient(150deg,#1a0f33 0%,#10091f 70%);
+}
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.012) 22px 23px);
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12.5px;font-weight:700;letter-spacing:.04em;
+  color:var(--bg);background:var(--lime);
+  padding:6px 12px;border-radius:999px;
+}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--mag);box-shadow:0 0 0 3px rgba(255,45,146,.3);}
+h1{
+  margin:18px 0 8px;font-size:clamp(32px,6vw,58px);line-height:.98;
+  font-weight:800;letter-spacing:-.02em;
+}
+h1 .hi{
+  background:linear-gradient(92deg,var(--mag),var(--gold) 55%,var(--cyan));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.lede{color:var(--muted);max-width:640px;font-size:15px;line-height:1.65;margin:0;}
+
+.hero-stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px;
+}
+.stat{
+  background:rgba(255,255,255,.03);border:1px solid var(--line);
+  border-radius:14px;padding:14px 16px;
+}
+.stat .k{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.02em;}
+.stat .v{font-size:24px;font-weight:800;margin-top:4px;letter-spacing:-.01em;}
+.stat .v small{font-size:13px;color:var(--muted);font-weight:600;}
+
+/* dopamine gauge */
+.gauge-wrap{margin-top:8px;}
+.gauge-top{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:var(--muted);font-weight:700;}
+.gauge-top b{color:var(--lime);font-size:13px;}
+.gauge{height:12px;border-radius:99px;background:#241836;overflow:hidden;margin-top:6px;border:1px solid var(--line);}
+.gauge-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--mag),var(--gold));transition:width .5s cubic-bezier(.2,.9,.2,1);}
+
+/* ---------- TOOLBAR ---------- */
+.toolbar{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 18px;
+}
+.field{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600;}
+.field label{color:var(--muted);}
+.field select{
+  background:var(--panel-2);color:var(--ink);border:1px solid var(--line);
+  border-radius:8px;padding:6px 8px;font-family:inherit;font-weight:700;font-size:13px;
+}
+.spacer{flex:1;}
+.btn{
+  border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:14px;
+  border-radius:12px;padding:12px 18px;color:var(--bg);
+  background:linear-gradient(92deg,var(--mag),var(--gold));
+  box-shadow:0 10px 26px -10px rgba(255,45,146,.7);
+  transition:transform .08s ease, filter .15s ease;
+}
+.btn:hover{filter:brightness(1.06);}
+.btn:active{transform:translateY(1px) scale(.99);}
+.btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:none;}
+.btn.cyan{background:linear-gradient(92deg,var(--cyan),#7b8bff);box-shadow:0 10px 26px -12px rgba(33,230,255,.6);}
+.toggle{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);font-weight:700;cursor:pointer;user-select:none;}
+.toggle input{accent-color:var(--mag);width:16px;height:16px;}
+
+/* ---------- LAYOUT ---------- */
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:20px;box-shadow:var(--shadow);}
+.card h2{margin:0 0 4px;font-size:18px;font-weight:800;letter-spacing:-.01em;}
+.card .sub{margin:0 0 16px;font-size:12.5px;color:var(--muted);line-height:1.55;}
+
+/* slot rows */
+.slots{display:flex;flex-direction:column;gap:9px;}
+.slot{
+  display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:12px;
+  background:var(--panel-2);border:1px solid var(--line);border-radius:13px;
+  padding:11px 12px;position:relative;overflow:hidden;
+}
+.slot .tag{
+  font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.02em;
+  display:flex;align-items:center;gap:6px;
+}
+.slot .tag .ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.05);}
+.slot .out{font-size:15px;font-weight:700;min-height:20px;letter-spacing:-.01em;}
+.slot .out .meta{display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px;}
+.slot .out.placeholder{color:#5b4f78;font-weight:600;}
+.slot.win{border-color:var(--mag);box-shadow:0 0 0 1px var(--mag), 0 0 24px -6px rgba(255,45,146,.5);}
+.slot.win .out{color:var(--ink);}
+.spin-btn{
+  border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--cyan);
+  font-family:inherit;font-weight:800;font-size:12px;border-radius:9px;padding:8px 11px;cursor:pointer;
+  transition:background .15s,transform .08s;white-space:nowrap;
+}
+.spin-btn:hover{background:rgba(33,230,255,.12);}
+.spin-btn:active{transform:scale(.95);}
+.slot.rolling .out{color:var(--cyan);filter:blur(.3px);}
+
+/* excluded chip on roll */
+.slot.excluded{opacity:.45;}
+.slot.excluded .out::after{content:" · 제외됨";color:var(--mag);font-size:11px;}
+
+/* ---------- BUDGET ---------- */
+.budget-rows{display:flex;flex-direction:column;gap:9px;}
+.brow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;font-size:13px;}
+.brow label{color:var(--muted);font-weight:600;}
+.brow .ipt{
+  width:128px;text-align:right;background:var(--panel-2);border:1px solid var(--line);
+  border-radius:9px;padding:8px 10px;color:var(--ink);font-family:inherit;font-weight:700;font-size:13px;
+}
+.brow .ipt:focus{outline:none;border-color:var(--cyan);}
+.total{
+  margin-top:16px;padding:16px;border-radius:14px;text-align:center;
+  background:linear-gradient(140deg,rgba(255,207,61,.12),rgba(255,45,146,.08));
+  border:1px solid var(--line);
+}
+.total .lbl{font-size:11px;color:var(--muted);font-weight:700;}
+.total .amt{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:2px;}
+.total .amt.over{color:var(--mag);}
+.total .amt.ok{color:var(--lime);}
+.total .note{font-size:11.5px;color:var(--muted);margin-top:4px;}
+
+/* ---------- 제외권 ---------- */
+.veto{display:flex;flex-direction:column;gap:10px;margin-top:6px;}
+.veto-row{display:flex;align-items:center;gap:10px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;}
+.veto-row input[type=text]{
+  flex:1;background:transparent;border:none;color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;
+}
+.veto-row input[type=text]:focus{outline:none;}
+.veto-row .vbtn{
+  border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);
+  border-radius:8px;font-family:inherit;font-weight:800;font-size:11px;padding:6px 9px;cursor:pointer;
+}
+.veto-row.used{border-color:var(--mag);}
+.veto-row.used .vbtn{color:var(--mag);border-color:var(--mag);}
+.veto-note{font-size:11.5px;color:var(--muted);line-height:1.55;margin:2px 0 0;}
+
+/* result */
+.result-box{
+  margin-top:14px;background:var(--panel-2);border:1px dashed var(--line);border-radius:12px;
+  padding:14px;font-size:12.5px;color:var(--muted);white-space:pre-wrap;line-height:1.7;max-height:220px;overflow:auto;
+  font-family:"Pretendard",monospace;display:none;
+}
+.result-box.show{display:block;}
+
+/* nav */
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;}
+.nav a:hover{color:var(--ink);}
+.nav .crumb{font-size:12px;color:var(--muted);font-weight:700;}
+.nav .crumb b{color:var(--gold);}
+
+/* partner banner */
+.partner{
+  border-radius:14px;padding:18px;margin-top:6px;
+  background:linear-gradient(140deg,rgba(33,230,255,.10),rgba(255,45,146,.06));
+  border:1px solid var(--line);
+}
+.partner .lbl{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.04em;}
+.partner .ttl{font-size:16px;font-weight:800;margin:4px 0 8px;letter-spacing:-.01em;}
+.partner .ttl b{color:var(--cyan);}
+.partner-btn{
+  display:inline-flex;align-items:center;gap:6px;border-radius:11px;padding:11px 16px;
+  font-size:13px;font-weight:800;text-decoration:none;color:var(--bg);
+  background:linear-gradient(92deg,var(--cyan),#7b8bff);
+}
+.partner-btn:hover{filter:brightness(1.06);}
+.partner .disclosure{margin:10px 0 0;font-size:11px;color:var(--muted);line-height:1.5;}
+
+/* ad slot */
+.ad{margin-top:18px;border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.04em;}
+.ad .adcode{display:block;margin-top:4px;font-family:monospace;font-size:11px;color:#564b73;}
+
+/* footer */
+.foot{margin-top:30px;text-align:center;font-size:12px;color:#564b73;}
+
+/* explosion overlay */
+#boom{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden;}
+.confetti{position:absolute;width:9px;height:14px;top:-20px;border-radius:2px;will-change:transform;}
+.shake{animation:shake .5s;}
+@keyframes shake{
+  0%,100%{transform:translate(0,0);}
+  20%{transform:translate(-6px,3px) rotate(-.4deg);}
+  40%{transform:translate(6px,-3px) rotate(.4deg);}
+  60%{transform:translate(-4px,2px);}
+  80%{transform:translate(4px,-2px);}
+}
+
+@media (max-width:880px){
+  .grid{grid-template-columns:1fr;}
+  .hero-stats{grid-template-columns:repeat(2,1fr);}
+  .slot{grid-template-columns:74px 1fr auto;}
+  .slot .tag span.tx{display:none;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="nav">
+    <a href="index.html">← RANDOM LAND</a>
+    <span class="crumb">RIDE <b>NO. 01</b> · 도파민 여행 룰렛</span>
+  </div>
+
+  <!-- HERO -->
+  <header class="hero">
+    <span class="eyebrow"><span class="dot"></span>오늘 판 주제 · 도파민런</span>
+    <h1>계획된 랜덤성에<br><span class="hi">당하는 여행</span></h1>
+    <p class="lede">아무 데나 던지는 여행이 아니라, 콘텐츠 밀도 높은 후보만 미리 넣어두고 그 안에서 100% 랜덤으로 뽑습니다. 여행지·이동·숙박·끼니·미션·복귀까지 전부 버튼으로 결정. 규칙은 무조건 따라야 합니다.</p>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="k">현재 여행지</div>
+        <div class="v" id="statDest">— <small>미정</small></div>
+      </div>
+      <div class="stat">
+        <div class="k">1인 예상 총액</div>
+        <div class="v" id="statBudget">0<small>원</small></div>
+      </div>
+      <div class="stat">
+        <div class="k gauge-top"><span>도파민 게이지</span></div>
+        <div class="gauge-wrap">
+          <div class="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>
+          <div class="gauge-top" style="margin-top:6px;"><span id="gaugeLabel">대기 중</span><b id="gaugePct">0%</b></div>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="k">뽑기 기록</div>
+        <div class="v" id="statRolls">0<small>회</small></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="field">
+      <label for="people">인원</label>
+      <select id="people">
+        <option value="1">1명</option>
+        <option value="2">2명</option>
+        <option value="3" selected>3명</option>
+        <option value="4">4명</option>
+        <option value="5">5명</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="budgetGoal">목표 예산</label>
+      <select id="budgetGoal">
+        <option value="100000">10만원 이하</option>
+        <option value="200000" selected>15~25만원</option>
+        <option value="350000">25~35만원</option>
+        <option value="999999">상관없음</option>
+      </select>
+    </div>
+    <label class="toggle"><input type="checkbox" id="sfx" checked> 효과음</label>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="copyBtn">결과 복사</button>
+    <button class="btn cyan" id="resetBtn">초기화</button>
+    <button class="btn" id="rollAllBtn">⚡ 전체 한 번에 뽑기</button>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="grid">
+
+    <!-- LEFT: slots -->
+    <section class="card">
+      <h2>랜덤 뽑기 콘솔</h2>
+      <p class="sub">위에서부터 뽑아도 되고, ‘전체 한 번에 뽑기’로 한 번에 결정해도 됩니다. 여행지를 먼저 뽑으면 그 도시 기준으로 예산이 자동 반영됩니다.</p>
+      <div class="slots" id="slots"></div>
+    </section>
+
+    <!-- RIGHT: budget + veto -->
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <section class="card">
+        <h2>예산 계산기</h2>
+        <p class="sub">도시를 뽑으면 기준값이 자동 반영됩니다. 숫자는 직접 바꿔서 현실 예산으로 조정하세요.</p>
+        <div class="budget-rows" id="budgetRows"></div>
+        <div class="total">
+          <div class="lbl">1인 예상 총액</div>
+          <div class="amt" id="budgetTotal">0원</div>
+          <div class="note" id="budgetNote">여행지를 뽑아 시작하세요.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>제외권 &amp; 벌칙</h2>
+        <p class="sub">각자 제외권 1장. 마음에 안 드는 뽑기 결과 하나를 거부할 수 있습니다.</p>
+        <div class="veto" id="vetoList"></div>
+        <p class="veto-note">제외권을 쓰면 해당 칸은 자동으로 다시 뽑힙니다. 거부한 사람은 1만 원 이하 벌칙 1개 공개 ㅋㅋ</p>
+        <div class="result-box" id="resultBox"></div>
+      </section>
+
+      <section class="card">
+        <h2>여행 더 챙기기</h2>
+        <p class="sub">여행지가 정해지면 그 도시 투어·액티비티를 바로 찾아볼 수 있어요.</p>
+        <div class="partner" id="partnerBanner">
+          <div class="lbl">PARTNER · 마이리얼트립</div>
+          <div class="ttl" id="partnerTitle">여행지를 뽑으면 <b>맞춤 투어</b>를 보여드려요</div>
+          <a class="partner-btn" id="partnerBtn" href="https://www.myrealtrip.com" target="_blank" rel="noopener">마이리얼트립 둘러보기 →</a>
+          <p class="disclosure">이 링크를 통해 예약하면 운영자가 일정 수수료를 받을 수 있습니다.</p>
+        </div>
+        <div class="ad">
+          AD · 광고 영역
+          <span class="adcode">&lt;!-- 여행/숙박 카테고리 AdSense 또는 배너 --&gt;</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <p class="foot">계획된 랜덤성에 당하는 여행 · 뽑힌 건 무조건 실행</p>
+</div>
+
+<div id="boom"></div>
+
+<script>
+/* =================== DATA =================== */
+// 여행지: 예산 기준값(원) + 한 줄 컨셉 + 도시 전용 후보
+const DESTINATIONS = [
+  {name:"속초", emoji:"🌊", tag:"바다·설악산·시장+캠핑",
+    base:{transport:44600,stay:120000,food:75000,local:18000,act:16000,misc:10000},
+    spots:["청초호 호수공원","속초중앙시장","영금정 일출","아바이마을"],
+    night:["속초해변 야간 산책","대포항 노래방 대결","호수 야경 자전거"]},
+  {name:"강릉", emoji:"☕", tag:"안목 카페거리·경포 바다",
+    base:{transport:46000,stay:115000,food:78000,local:17000,act:14000,misc:10000},
+    spots:["경포대 일출","안목 커피거리","오죽헌","주문진 항"],
+    night:["경포 해변 폭죽 금지 산책","교동 술집 룰렛","사천 밤바다 드라이브"]},
+  {name:"여수", emoji:"🎆", tag:"밤바다·낭만포차·케이블카",
+    base:{transport:62000,stay:135000,food:82000,local:20000,act:22000,misc:12000},
+    spots:["돌산공원 전망대","여수 해상케이블카","이순신광장","오동도"],
+    night:["낭만포차 거리 입성","돌산대교 야경","밤바다 버스킹 합류"]},
+  {name:"부산", emoji:"🏙️", tag:"광안리·해운대·돼지국밥",
+    base:{transport:58000,stay:130000,food:80000,local:22000,act:18000,misc:12000},
+    spots:["감천문화마을","해운대 해변","광안리 디저트","흰여울문화마을"],
+    night:["광안대교 야경 멍","서면 노래방 3차","해운대 포장마차"]},
+  {name:"전주", emoji:"🏮", tag:"한옥마을·로컬 미식 천국",
+    base:{transport:42000,stay:100000,food:72000,local:14000,act:12000,misc:9000},
+    spots:["전주한옥마을","경기전","오목대 야경","남부시장 청년몰"],
+    night:["가맥집 투어","객리단길 펍","한옥마을 야경 산책"]},
+  {name:"경주", emoji:"🏯", tag:"천년고도·동궁과 월지 야경",
+    base:{transport:50000,stay:105000,food:70000,local:16000,act:15000,misc:10000},
+    spots:["동궁과 월지","첨성대","불국사","대릉원 돌담길"],
+    night:["월정교 야경","황리단길 펍 골목","동궁원 야간 라이딩"]},
+  {name:"제주", emoji:"🍊", tag:"오름·해변·드라이브 끝판왕",
+    base:{transport:95000,stay:150000,food:90000,local:35000,act:30000,misc:15000},
+    spots:["애월 해안도로","성산일출봉","협재 해변","사려니숲길"],
+    night:["애월 카페 야경","제주시 흑돼지 골목","함덕 밤바다"]},
+  {name:"통영", emoji:"⛴️", tag:"한려수도·동피랑·꿀빵",
+    base:{transport:60000,stay:110000,food:74000,local:18000,act:20000,misc:11000},
+    spots:["동피랑 벽화마을","케이블카 미륵산","중앙시장","달아공원 노을"],
+    night:["강구안 야경","통영 술집 골목","항구 산책 + 꿀빵"]},
+  {name:"춘천", emoji:"🚲", tag:"호반 라이딩·닭갈비·레일바이크",
+    base:{transport:38000,stay:95000,food:66000,local:13000,act:16000,misc:8000},
+    spots:["남이섬","소양강 스카이워크","공지천","애니메이션박물관"],
+    night:["명동 닭갈비 골목","소양강 야경 라이딩","호수 산책"]},
+  {name:"군산", emoji:"🕰️", tag:"근대골목·빵지순례 성지",
+    base:{transport:44000,stay:90000,food:64000,local:13000,act:11000,misc:8000},
+    spots:["경암동 철길마을","이성당 빵 줄서기","근대역사박물관","초원사진관"],
+    night:["째보선창 야경","로컬 호프 투어","골목 산책"]},
+];
+
+// 공통 후보 풀
+const POOLS = {
+  transport:[
+    {t:"KTX 일반석 + 도착 주사위", m:"제일 빠른 차편으로 끊고 좌석은 운명에"},
+    {t:"우등 고속버스", m:"가성비 라인. 휴게소 간식은 필수"},
+    {t:"프리미엄 버스 1열", m:"예산 여유 있으면 다리 쭉 펴고"},
+    {t:"무궁화호 감성 라인", m:"느리지만 창밖이 콘텐츠"},
+    {t:"렌터카 N빵", m:"기름값·통행료 인당 정산. 운전자 가위바위보"},
+    {t:"시외버스 막차 스릴", m:"끊기기 직전 차편으로 도파민 추가"},
+  ],
+  stay:[
+    {t:"당일 최저가 앱 30분 승부", m:"30분 안에 제일 싼 1박으로 강제 확정"},
+    {t:"감성 오션/시티뷰 펜션", m:"뷰값은 추억값. 사진 30장 미션"},
+    {t:"게스트하우스 도미토리", m:"낯선 사람과 술 한 잔 확정"},
+    {t:"모텔 룰렛", m:"앱 지도 핀 찍어 가장 가까운 곳"},
+    {t:"한옥/감성 스테이", m:"마당 있는 곳이면 새벽 멍 보너스"},
+    {t:"차박 / 캠핑", m:"숙박비 0원, 대신 별 보기 미션"},
+  ],
+  lunch:[
+    {t:"현지인 추천 1순위 맛집", m:"길에서 만난 사람한테 직접 물어보기"},
+    {t:"시장 5천원 미션", m:"1인 5천원으로 점심 완성"},
+    {t:"리뷰 안 보고 간판 끌리는 곳", m:"별점 검색 금지"},
+    {t:"줄 제일 긴 집 따라가기", m:"기다림도 콘텐츠"},
+    {t:"메뉴판 맨 위 메뉴", m:"고민 금지, 무조건 첫 줄"},
+  ],
+  quest:[
+    {t:"길거리 랜덤 사진 30장", m:"버리기 없이 30장 무조건 채우기"},
+    {t:"노을 명소 직접 찾아 헤매기", m:"지도 말고 발로 찾기"},
+    {t:"현지 시장 보물찾기 5천원", m:"5천원으로 제일 웃긴 거 사기"},
+    {t:"버스 종점까지 가보기", m:"끝에서 내려 30분 탐험"},
+    {t:"즉석복권 1장 사기", m:"당첨금은 저녁 추가 예산"},
+    {t:"익명 손편지 남기고 오기", m:"카페 책 사이에 한 줄"},
+    {t:"모르는 골목 한 번 진입", m:"제일 어두컴컴한 골목 통과"},
+  ],
+  dinner:[
+    {t:"오늘 번 도파민으로 고기", m:"예산 남으면 한 등급 업"},
+    {t:"로컬 술집 마감 트레저", m:"문 닫기 1시간 전 입성"},
+    {t:"포장마차 / 노포 도전", m:"메뉴는 사장님 추천"},
+    {t:"시장 안주 + 편의점 술", m:"가성비 끝판왕 야장"},
+    {t:"제일 비싼 메뉴 1번만", m:"오늘 하루 호사 한 번"},
+  ],
+  night:[
+    {t:"노래방 점수 대결", m:"꼴찌 다음 식사 N빵"},
+    {t:"밤바다 / 호수 산책", m:"폰 카메라만 들고 30분"},
+    {t:"편의점 야장 풀 세팅", m:"플라스틱 의자 감성"},
+    {t:"24시 무인 코인 게임장", m:"인형뽑기 1인 1개 미션"},
+    {t:"숙소 복귀 후 보드게임", m:"진 사람 아침 해장 결제"},
+  ],
+  morning:[
+    {t:"살아남은 사람만 해장국", m:"늦잠 잔 사람은 알아서"},
+    {t:"숙소 근처 첫 카페 오픈런", m:"제일 먼저 여는 곳"},
+    {t:"해장 대신 산책 + 커피", m:"걷고 마시는 루틴"},
+    {t:"전날 메뉴 반대 컨셉", m:"느끼했으면 칼칼하게"},
+  ],
+  back:[
+    {t:"막차 직전 출발", m:"끝까지 놀고 아슬하게 탑승"},
+    {t:"이른 차로 한 곳 더", m:"복귀 전 보너스 스팟 1곳"},
+    {t:"올 때는 다른 교통편", m:"갈 때와 무조건 다르게"},
+    {t:"각자 흩어져 자유 귀환", m:"도착 인증샷만 단톡에"},
+  ],
+  wild:[
+    {t:"다음 갈림길은 동전 던지기", m:"앞면 좌·뒷면 우"},
+    {t:"30분간 전원 폰 금지", m:"길은 사람한테 물어보기"},
+    {t:"오늘의 대장 1명 추첨", m:"대장 결정은 무조건 따름"},
+    {t:"지금 본 첫 간판 검색", m:"검색 결과 1번 장소 추가"},
+    {t:"다음 결제는 가위바위보 진 사람", m:"한 라운드 통째로"},
+    {t:"미션 실패 시 벌칙 영상", m:"단톡에 10초 영상 업로드"},
+  ],
+};
+
+// 슬롯 정의 (key, 라벨, 아이콘, 풀 종류)
+const SLOTS = [
+  {key:"dest",     label:"여행지",     ic:"📍", type:"dest"},
+  {key:"transport",label:"가는 방법",   ic:"🚄", type:"pool", pool:"transport"},
+  {key:"stay",     label:"숙박",       ic:"🛏️", type:"pool", pool:"stay"},
+  {key:"spot",     label:"첫 목적지",   ic:"🎯", type:"spot"},
+  {key:"lunch",    label:"점심",       ic:"🍲", type:"pool", pool:"lunch"},
+  {key:"quest",    label:"메인 퀘스트", ic:"⚔️", type:"pool", pool:"quest"},
+  {key:"dinner",   label:"저녁",       ic:"🍖", type:"pool", pool:"dinner"},
+  {key:"night",    label:"밤 미션",     ic:"🌙", type:"spotnight"},
+  {key:"morning",  label:"아침 해장",   ic:"🍜", type:"pool", pool:"morning"},
+  {key:"back",     label:"복귀",       ic:"🚌", type:"pool", pool:"back"},
+  {key:"wild",     label:"와일드카드", ic:"🎲", type:"pool", pool:"wild"},
+];
+
+const BUDGET_FIELDS = [
+  {key:"transport", label:"왕복 교통비 / 1인", per:"person"},
+  {key:"stay",      label:"숙박 총액 / 전체",  per:"group"},
+  {key:"food",      label:"식비·간식 / 1인",   per:"person"},
+  {key:"local",     label:"현지 이동 / 1인",   per:"person"},
+  {key:"act",       label:"액티비티 / 1인",    per:"person"},
+  {key:"misc",      label:"비상·기념품 / 1인", per:"person"},
+];
+
+/* =================== STATE =================== */
+const state = {
+  dest:null,
+  results:{},     // key -> {t, m}
+  rolls:0,
+  vetoUsed:[false,false,false],
+};
+
+/* =================== AUDIO =================== */
+let actx=null;
+function beep(freq=440,dur=0.07,type="square",vol=0.04){
+  if(!document.getElementById("sfx").checked) return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type=type;o.frequency.value=freq;o.connect(g);g.connect(actx.destination);
+    g.gain.setValueAtTime(vol,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur);
+    o.start();o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+function tickSound(){beep(220+Math.random()*500,0.03,"square",0.025);}
+function winSound(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.12,"triangle",0.05),i*70));}
+function boomSound(){[392,523,659,880,1175].forEach((f,i)=>setTimeout(()=>beep(f,0.18,"sawtooth",0.05),i*60));}
+
+/* =================== BUILD UI =================== */
+const slotsEl=document.getElementById("slots");
+SLOTS.forEach(s=>{
+  const row=document.createElement("div");
+  row.className="slot";row.dataset.key=s.key;
+  row.innerHTML=`
+    <div class="tag"><span class="ic">${s.ic}</span><span class="tx">${s.label}</span></div>
+    <div class="out placeholder" data-out>대기 중…</div>
+    <button class="spin-btn" data-spin>뽑기</button>`;
+  slotsEl.appendChild(row);
+});
+
+const budgetRowsEl=document.getElementById("budgetRows");
+BUDGET_FIELDS.forEach(f=>{
+  const r=document.createElement("div");
+  r.className="brow";
+  r.innerHTML=`<label>${f.label}</label>
+    <input class="ipt" type="number" min="0" step="1000" data-bk="${f.key}" value="0">`;
+  budgetRowsEl.appendChild(r);
+});
+
+const vetoListEl=document.getElementById("vetoList");
+["친구 1","친구 2","친구 3"].forEach((n,i)=>{
+  const r=document.createElement("div");
+  r.className="veto-row";r.dataset.idx=i;
+  r.innerHTML=`<input type="text" value="${n}" aria-label="이름">
+    <button class="vbtn" data-veto>제외권 사용</button>`;
+  vetoListEl.appendChild(r);
+});
+
+/* =================== HELPERS =================== */
+const won=n=>Math.round(n).toLocaleString("ko-KR")+"원";
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+
+function candidatesFor(slot){
+  if(slot.type==="dest") return DESTINATIONS.map(d=>({t:d.name,m:d.tag,_d:d}));
+  if(slot.type==="pool") return POOLS[slot.pool];
+  if(slot.type==="spot"){
+    const d=state.dest;
+    const list=d?d.spots:["여행지를 먼저 뽑아주세요"];
+    return list.map(x=>({t:x,m:d?d.name+" 도착 직후 첫 코스":""}));
+  }
+  if(slot.type==="spotnight"){
+    const d=state.dest;
+    const list=d?d.night:POOLS.night.map(o=>o.t);
+    return (d?list:POOLS.night.map(o=>o.t)).map(x=>({t:x,m:d?d.name+" 밤 미션":""}));
+  }
+  return POOLS.wild;
+}
+
+function getRow(key){return slotsEl.querySelector(`.slot[data-key="${key}"]`);}
+function setOut(row,res,placeholder){
+  const out=row.querySelector("[data-out]");
+  if(placeholder){out.className="out placeholder";out.textContent="대기 중…";return;}
+  out.className="out";
+  out.innerHTML=`${res.t}${res.m?`<span class="meta">${res.m}</span>`:""}`;
+}
+
+/* =================== ROLL ONE SLOT =================== */
+function rollSlot(key, cb){
+  const slot=SLOTS.find(s=>s.key===key);
+  const row=getRow(key);
+  const out=row.querySelector("[data-out]");
+  const cands=candidatesFor(slot);
+  if(!cands.length){return cb&&cb();}
+
+  row.classList.remove("win");
+  row.classList.add("rolling");
+  let ticks=10+Math.floor(Math.random()*6), i=0;
+  const spin=()=>{
+    const r=pick(cands);
+    out.className="out";
+    out.innerHTML=r.t;
+    tickSound();
+    i++;
+    if(i<ticks){
+      setTimeout(spin, 40+i*8);
+    }else{
+      const final=pick(cands);
+      finalizeSlot(key,final);
+      row.classList.remove("rolling");
+      row.classList.add("win");
+      setTimeout(()=>row.classList.remove("win"),900);
+      winSound();
+      cb&&cb();
+    }
+  };
+  spin();
+}
+
+function finalizeSlot(key,res){
+  const slot=SLOTS.find(s=>s.key===key);
+  state.results[key]=res;
+  setOut(getRow(key),res,false);
+
+  if(slot.type==="dest"){
+    state.dest=res._d;
+    applyDestBudget(res._d);
+    updatePartner(res._d);
+    // 여행지 바뀌면 도시 종속 칸 초기화
+    ["spot","night"].forEach(k=>{
+      if(state.results[k]){delete state.results[k];setOut(getRow(k),null,true);}
+    });
+  }
+  bumpDopamine();
+  refreshStats();
+}
+
+/* =================== BUDGET =================== */
+/* =================== PARTNER BANNER =================== */
+function updatePartner(d){
+  const ttl=document.getElementById("partnerTitle");
+  const btn=document.getElementById("partnerBtn");
+  if(d){
+    ttl.innerHTML=`<b>${d.name}</b> 투어·액티비티, 마이리얼트립에서 미리 챙기기`;
+    btn.href=`https://www.myrealtrip.com/search?keyword=${encodeURIComponent(d.name)}`;
+    btn.textContent=`${d.name} 투어 보러가기 →`;
+  }else{
+    ttl.innerHTML=`여행지를 뽑으면 <b>맞춤 투어</b>를 보여드려요`;
+    btn.href=`https://www.myrealtrip.com`;
+    btn.textContent=`마이리얼트립 둘러보기 →`;
+  }
+}
+
+function applyDestBudget(d){
+  document.querySelectorAll("[data-bk]").forEach(ip=>{
+    ip.value=d.base[ip.dataset.bk]||0;
+  });
+  recalcBudget();
+}
+function recalcBudget(){
+  const people=parseInt(document.getElementById("people").value,10);
+  let perPerson=0;
+  BUDGET_FIELDS.forEach(f=>{
+    const v=parseFloat(document.querySelector(`[data-bk="${f.key}"]`).value)||0;
+    perPerson += f.per==="group" ? v/people : v;
+  });
+  const goal=parseInt(document.getElementById("budgetGoal").value,10);
+  const totalEl=document.getElementById("budgetTotal");
+  const noteEl=document.getElementById("budgetNote");
+  totalEl.textContent=won(perPerson);
+  totalEl.classList.remove("over","ok");
+  if(!state.dest){noteEl.textContent="여행지를 뽑아 시작하세요.";}
+  else if(perPerson>goal){totalEl.classList.add("over");noteEl.textContent="목표 예산 초과 — 숙박 등급을 한 칸 내려보세요.";}
+  else{totalEl.classList.add("ok");noteEl.textContent="목표 예산 안쪽. 저녁 한 등급 업 가능 💸";}
+  document.getElementById("statBudget").innerHTML=Math.round(perPerson).toLocaleString("ko-KR")+"<small>원</small>";
+}
+
+/* =================== DOPAMINE GAUGE =================== */
+function bumpDopamine(){state.rolls++;}
+function refreshStats(){
+  document.getElementById("statRolls").innerHTML=state.rolls+"<small>회</small>";
+  document.getElementById("statDest").innerHTML=state.dest
+    ? `${state.dest.emoji} ${state.dest.name}` : "— <small>미정</small>";
+
+  const filled=Object.keys(state.results).length;
+  const pct=Math.min(100,Math.round(filled/SLOTS.length*100));
+  document.getElementById("gaugeFill").style.width=pct+"%";
+  document.getElementById("gaugePct").textContent=pct+"%";
+  const label=document.getElementById("gaugeLabel");
+  if(pct===0)label.textContent="대기 중";
+  else if(pct<40)label.textContent="시동 거는 중";
+  else if(pct<80)label.textContent="달아오름 🔥";
+  else if(pct<100)label.textContent="거의 폭발 직전";
+  else{label.textContent="폭발 💥 실행만 남음";}
+
+  if(pct===100 && !state._boomed){state._boomed=true;explode();}
+  if(pct<100)state._boomed=false;
+}
+
+/* =================== EXPLOSION =================== */
+function explode(){
+  boomSound();
+  document.querySelector(".wrap").classList.add("shake");
+  setTimeout(()=>document.querySelector(".wrap").classList.remove("shake"),520);
+  const boom=document.getElementById("boom");
+  const colors=["#ff2d92","#21e6ff","#c6ff3d","#ffcf3d","#7b8bff"];
+  for(let i=0;i<90;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.background=colors[i%colors.length];
+    c.style.transform=`rotate(${Math.random()*360}deg)`;
+    const fall=900+Math.random()*900, drift=(Math.random()-.5)*240;
+    c.animate([
+      {transform:`translate(0,0) rotate(0deg)`,opacity:1},
+      {transform:`translate(${drift}px,108vh) rotate(${720+Math.random()*360}deg)`,opacity:.9}
+    ],{duration:fall,easing:"cubic-bezier(.2,.7,.3,1)"});
+    boom.appendChild(c);
+    setTimeout(()=>c.remove(),fall);
+  }
+}
+
+/* =================== ROLL ALL =================== */
+function rollAll(){
+  state._boomed=false;
+  let idx=0;
+  const seq=()=>{
+    if(idx>=SLOTS.length)return;
+    const key=SLOTS[idx].key;idx++;
+    rollSlot(key, ()=>setTimeout(seq,90));
+  };
+  seq();
+}
+
+/* =================== EVENTS =================== */
+slotsEl.addEventListener("click",e=>{
+  const btn=e.target.closest("[data-spin]");
+  if(!btn)return;
+  const key=btn.closest(".slot").dataset.key;
+  if((key==="spot"||key==="night")&&!state.dest){
+    flashNeedDest(btn.closest(".slot"));return;
+  }
+  state._boomed=false;
+  rollSlot(key);
+});
+
+function flashNeedDest(row){
+  const out=row.querySelector("[data-out]");
+  out.className="out placeholder";
+  out.textContent="여행지부터 뽑아주세요!";
+  beep(160,0.12,"sawtooth",0.05);
+  setTimeout(()=>{if(!state.results[row.dataset.key])out.textContent="대기 중…";},1200);
+}
+
+document.getElementById("rollAllBtn").addEventListener("click",rollAll);
+
+document.getElementById("people").addEventListener("change",recalcBudget);
+document.getElementById("budgetGoal").addEventListener("change",recalcBudget);
+budgetRowsEl.addEventListener("input",recalcBudget);
+
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  state.dest=null;state.results={};state.rolls=0;state._boomed=false;
+  state.vetoUsed=[false,false,false];
+  SLOTS.forEach(s=>setOut(getRow(s.key),null,true));
+  updatePartner(null);
+  document.querySelectorAll("[data-bk]").forEach(ip=>ip.value=0);
+  document.querySelectorAll(".veto-row").forEach(r=>{r.classList.remove("used");r.querySelector("[data-veto]").textContent="제외권 사용";});
+  document.getElementById("resultBox").classList.remove("show");
+  recalcBudget();refreshStats();
+  beep(300,0.1,"square",0.04);
+});
+
+vetoListEl.addEventListener("click",e=>{
+  const btn=e.target.closest("[data-veto]");
+  if(!btn)return;
+  const row=btn.closest(".veto-row");
+  const idx=parseInt(row.dataset.idx,10);
+  if(state.vetoUsed[idx]){return;}
+  // 채워진 칸 중 하나 골라 다시 뽑기
+  const filledKeys=Object.keys(state.results);
+  if(!filledKeys.length){
+    btn.textContent="뽑은 게 없음";
+    setTimeout(()=>btn.textContent="제외권 사용",1000);
+    return;
+  }
+  state.vetoUsed[idx]=true;
+  row.classList.add("used");
+  btn.textContent="✓ 사용함";
+  const name=row.querySelector("input").value;
+  const target=pick(filledKeys);
+  const trow=getRow(target);
+  trow.classList.add("win");
+  beep(180,0.1,"sawtooth",0.05);
+  setTimeout(()=>{
+    state._boomed=false;
+    rollSlot(target,()=>{
+      flashResult(`${name} 제외권 발동 → ‘${SLOTS.find(s=>s.key===target).label}’ 재추첨 완료. ${name}은 1만 원 이하 벌칙 1개 공개 ㅋㅋ`);
+    });
+  },400);
+});
+
+function flashResult(msg){
+  const box=document.getElementById("resultBox");
+  box.classList.add("show");
+  box.textContent=msg;
+}
+
+/* copy result */
+document.getElementById("copyBtn").addEventListener("click",()=>{
+  if(!Object.keys(state.results).length){
+    flashResult("아직 뽑은 게 없어요. ‘전체 한 번에 뽑기’ 먼저!");return;
+  }
+  const people=document.getElementById("people").value;
+  let txt=`🎲 도파민 랜덤 여행 실행판\n`;
+  txt+=`📍 ${state.dest?state.dest.name:"미정"} · ${people}명\n`;
+  txt+=`💸 1인 예상 ${document.getElementById("budgetTotal").textContent}\n`;
+  txt+=`────────────────\n`;
+  SLOTS.forEach(s=>{
+    const r=state.results[s.key];
+    if(r)txt+=`${s.ic} ${s.label}: ${r.t}${r.m?` (${r.m})`:""}\n`;
+  });
+  txt+=`────────────────\n뽑힌 건 무조건 실행 💥`;
+  navigator.clipboard?.writeText(txt).then(
+    ()=>flashResult("클립보드에 복사 완료! 단톡에 붙여넣으세요 👇\n\n"+txt),
+    ()=>flashResult(txt)
+  );
+});
+
+/* init */
+recalcBudget();
+refreshStats();
+</script>
+</body>
+</html>

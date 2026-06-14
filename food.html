@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>오늘 뭐 먹지 룰렛 — 랜덤랜드</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<style>
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css");
+
+:root{
+  --bg:#170c09;
+  --panel:#241410;
+  --panel-2:#2e1a14;
+  --line:#46291f;
+  --ink:#fdf0e4;
+  --muted:#bb9683;
+  --chili:#ff3b3b;     /* hot accent */
+  --tangerine:#ff9a3d; /* secondary accent */
+  --gold:#ffd23d;      /* prize gold */
+  --leaf:#9fe85a;       /* fresh green accent */
+  --rad:18px;
+  --shadow:0 18px 50px -20px rgba(0,0,0,.8);
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:"Pretendard",system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(900px 500px at 10% -8%, rgba(255,59,59,.16), transparent 60%),
+    radial-gradient(800px 500px at 95% 0%, rgba(255,210,61,.12), transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  min-height:100dvh;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 20px 80px;}
+
+/* ---------- NAV ---------- */
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.nav a{
+  color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.nav a:hover{color:var(--ink);}
+.nav .crumb{font-size:12px;color:var(--muted);font-weight:700;}
+.nav .crumb b{color:var(--gold);}
+
+/* ---------- HERO ---------- */
+.hero{
+  position:relative;border:1px solid var(--line);border-radius:24px;
+  padding:30px 28px 26px;overflow:hidden;
+  background:linear-gradient(150deg,#2a140f 0%,#170c09 70%);
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;
+  letter-spacing:.04em;color:#1c0c06;background:var(--leaf);
+  padding:6px 12px;border-radius:999px;
+}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--chili);box-shadow:0 0 0 3px rgba(255,59,59,.3);}
+h1{margin:16px 0 8px;font-size:clamp(30px,5.6vw,52px);line-height:1.02;font-weight:800;letter-spacing:-.02em;}
+h1 .hi{
+  background:linear-gradient(92deg,var(--chili),var(--gold) 55%,var(--tangerine));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.lede{color:var(--muted);max-width:600px;font-size:14.5px;line-height:1.65;margin:0;}
+
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px;}
+.stat{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:13px 15px;}
+.stat .k{font-size:11px;color:var(--muted);font-weight:700;}
+.stat .v{font-size:21px;font-weight:800;margin-top:4px;letter-spacing:-.01em;}
+.stat .v small{font-size:12px;color:var(--muted);font-weight:600;}
+@media (max-width:760px){.hero-stats{grid-template-columns:repeat(2,1fr);}}
+
+/* ---------- TOOLBAR ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 18px;}
+.field{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600;}
+.field label{color:var(--muted);}
+.field select{background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-family:inherit;font-weight:700;font-size:13px;}
+.spacer{flex:1;}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:14px;border-radius:12px;padding:12px 18px;color:#1c0c06;background:linear-gradient(92deg,var(--chili),var(--gold));box-shadow:0 10px 26px -10px rgba(255,59,59,.6);transition:transform .08s ease, filter .15s ease;}
+.btn:hover{filter:brightness(1.06);}
+.btn:active{transform:translateY(1px) scale(.99);}
+.btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:none;}
+.toggle{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);font-weight:700;cursor:pointer;user-select:none;}
+.toggle input{accent-color:var(--chili);width:16px;height:16px;}
+
+/* ---------- LAYOUT ---------- */
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;}
+@media (max-width:880px){.grid{grid-template-columns:1fr;}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:20px;box-shadow:var(--shadow);}
+.card h2{margin:0 0 4px;font-size:18px;font-weight:800;letter-spacing:-.01em;}
+.card .sub{margin:0 0 16px;font-size:12.5px;color:var(--muted);line-height:1.55;}
+
+/* slots */
+.slots{display:flex;flex-direction:column;gap:9px;}
+.slot{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:13px;padding:11px 12px;position:relative;overflow:hidden;}
+.slot .tag{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.02em;display:flex;align-items:center;gap:6px;}
+.slot .tag .ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.05);}
+.slot .out{font-size:15px;font-weight:700;min-height:20px;letter-spacing:-.01em;}
+.slot .out .meta{display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px;}
+.slot .out.placeholder{color:#6b4c3c;font-weight:600;}
+.slot.win{border-color:var(--chili);box-shadow:0 0 0 1px var(--chili), 0 0 24px -6px rgba(255,59,59,.5);}
+.slot.rolling .out{color:var(--tangerine);filter:blur(.3px);}
+.spin-btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--tangerine);font-family:inherit;font-weight:800;font-size:12px;border-radius:9px;padding:8px 11px;cursor:pointer;transition:background .15s,transform .08s;white-space:nowrap;}
+.spin-btn:hover{background:rgba(255,154,61,.14);}
+.spin-btn:active{transform:scale(.95);}
+@media (max-width:600px){.slot{grid-template-columns:74px 1fr auto;}.slot .tag span.tx{display:none;}}
+
+/* ---------- 오늘의 처방 (right) ---------- */
+.prescription{
+  border-radius:14px;padding:18px;background:linear-gradient(140deg,rgba(255,210,61,.10),rgba(255,59,59,.07));
+  border:1px solid var(--line);text-align:center;
+}
+.prescription .lbl{font-size:11px;color:var(--muted);font-weight:700;}
+.prescription .menu{font-size:26px;font-weight:800;margin:6px 0 2px;letter-spacing:-.01em;}
+.prescription .sub2{font-size:12.5px;color:var(--muted);}
+
+.excuse-box{
+  margin-top:14px;background:var(--panel-2);border:1px dashed var(--line);border-radius:12px;
+  padding:14px;font-size:13.5px;color:var(--ink);line-height:1.6;
+}
+.excuse-box .lbl{font-size:11px;color:var(--gold);font-weight:800;letter-spacing:.04em;display:block;margin-bottom:6px;}
+
+/* action banner (배달앱 / 지도 / 쿠팡) */
+.action-row{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+.action-row .hint{font-size:11.5px;color:var(--muted);line-height:1.5;margin:0 0 4px;}
+.app-badges{display:flex;flex-wrap:wrap;gap:8px;}
+.app-badge{
+  flex:1;min-width:96px;text-align:center;border-radius:11px;padding:11px 8px;
+  font-size:12.5px;font-weight:800;text-decoration:none;border:1px solid var(--line);
+  transition:filter .15s,transform .08s;
+}
+.app-badge:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.app-badge.baemin{background:#2AC1BC;color:#06302e;}
+.app-badge.coupangeats{background:#5b3df5;color:#fff;}
+.app-badge.yogiyo{color:#fff;background:#FA0050;}
+.map-btn,.shop-btn{
+  display:block;text-align:center;border-radius:11px;padding:12px;font-weight:800;font-size:13px;
+  text-decoration:none;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);
+}
+.map-btn:hover,.shop-btn:hover{border-color:var(--tangerine);color:var(--tangerine);}
+
+/* AD slot */
+.ad{margin-top:18px;border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.04em;}
+.ad .adcode{display:block;margin-top:4px;font-family:monospace;font-size:11px;color:#6b4c3c;}
+
+.result-box{margin-top:14px;background:var(--panel-2);border:1px dashed var(--line);border-radius:12px;padding:14px;font-size:12.5px;color:var(--muted);white-space:pre-wrap;line-height:1.7;max-height:220px;overflow:auto;display:none;}
+.result-box.show{display:block;}
+
+.foot{margin-top:30px;text-align:center;font-size:12px;color:#6b4c3c;}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="nav">
+    <a href="index.html">← RANDOM LAND</a>
+    <span class="crumb">RIDE <b>NO. 02</b> · 오늘 뭐 먹지 룰렛</span>
+  </div>
+
+  <!-- HERO -->
+  <header class="hero">
+    <span class="eyebrow"><span class="dot"></span>오늘 판 주제 · 식사런</span>
+    <h1>고민은 그만,<br><span class="hi">오늘은 이걸로 정했다</span></h1>
+    <p class="lede">장르 → 메뉴 → 먹는 방법까지 3단 슬롯으로 강제 확정. 핑계가 필요하면 그것도 같이 뽑아드립니다. 뽑힌 메뉴는 무조건 실행.</p>
+
+    <div class="hero-stats">
+      <div class="stat"><div class="k">오늘의 장르</div><div class="v" id="statGenre">— <small>미정</small></div></div>
+      <div class="stat"><div class="k">오늘의 메뉴</div><div class="v" id="statMenu">— <small>미정</small></div></div>
+      <div class="stat"><div class="k">먹는 방법</div><div class="v" id="statMethod">— <small>미정</small></div></div>
+      <div class="stat"><div class="k">뽑기 기록</div><div class="v" id="statRolls">0<small>회</small></div></div>
+    </div>
+  </header>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="field">
+      <label for="hunger">공복도</label>
+      <select id="hunger">
+        <option value="low">가볍게</option>
+        <option value="mid" selected>적당히</option>
+        <option value="high">폭식 직전</option>
+      </select>
+    </div>
+    <label class="toggle"><input type="checkbox" id="sfx" checked> 효과음</label>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="copyBtn">결과 복사</button>
+    <button class="btn ghost" id="resetBtn">초기화</button>
+    <button class="btn" id="rollAllBtn">⚡ 전체 한 번에 뽑기</button>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="grid">
+
+    <section class="card">
+      <h2>식사 뽑기 콘솔</h2>
+      <p class="sub">위에서부터 차례로 뽑거나 ‘전체 한 번에 뽑기’로 끝내세요. 장르를 먼저 뽑으면 메뉴가 그 장르 안에서 나옵니다.</p>
+      <div class="slots" id="slots"></div>
+    </section>
+
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <section class="card">
+        <h2>오늘의 처방</h2>
+        <p class="sub">뽑힌 메뉴와 먹는 방법에 맞춰 바로 행동할 수 있는 링크를 붙여드립니다.</p>
+
+        <div class="prescription">
+          <div class="lbl">오늘 먹어야 하는 것</div>
+          <div class="menu" id="presMenu">아직 안 뽑음</div>
+          <div class="sub2" id="presGenre">장르를 먼저 뽑아보세요</div>
+        </div>
+
+        <div class="excuse-box">
+          <span class="lbl">오늘의 핑계</span>
+          <span id="excuseText">핑계가 필요하면 ‘오늘의 핑계’ 칸을 뽑아보세요.</span>
+        </div>
+
+        <div class="action-row" id="actionRow"><!-- filled by JS based on method --></div>
+
+        <div class="ad">
+          AD · 광고 영역
+          <span class="adcode">&lt;!-- 식음료/배달 카테고리 AdSense 또는 제휴 배너 --&gt;</span>
+        </div>
+
+        <div class="result-box" id="resultBox"></div>
+      </section>
+    </div>
+  </div>
+
+  <p class="foot">오늘 뭐 먹지 룰렛 · 뽑힌 건 무조건 실행 · 일부 링크는 제휴 링크입니다</p>
+</div>
+
+<script>
+/* =================== DATA =================== */
+const GENRES = {
+  "한식":{emoji:"🍚",items:["김치찌개","된장찌개","제육볶음","비빔밥","순두부찌개","불고기덮밥","갈비탕","칼국수"]},
+  "중식":{emoji:"🥡",items:["짜장면","짬뽕","마라탕","탕수육","양꼬치","마라샹궈","깐풍기","볶음밥"]},
+  "일식":{emoji:"🍣",items:["초밥","라멘","돈카츠","우동","규동","가츠동","오니기리","텐동"]},
+  "양식":{emoji:"🍝",items:["크림파스타","토마토파스타","피자","스테이크","리조또","수제버거","그라탕"]},
+  "분식":{emoji:"🍢",items:["떡볶이","김밥","라면","순대","튀김모둠","쫄면","만두"]},
+  "아시안":{emoji:"🍜",items:["쌀국수","팟타이","카오만가이","분짜","나시고랭","똠얌꿍"]},
+  "멕시칸":{emoji:"🌮",items:["부리또","타코","퀘사디아","나초","부리또볼"]},
+  "패스트푸드":{emoji:"🍔",items:["치킨버거 세트","양념치킨","핫도그","감자튀김 콤보","화덕피자"]},
+  "디저트&카페":{emoji:"🍰",items:["빙수","마카롱","크로플","아이스크림","조각케이크","라떼+디저트 세트"]},
+  "야식/술안주":{emoji:"🍻",items:["양념치킨+맥주","족발","보쌈","곱창","떡볶이+튀김","오징어볶음"]},
+};
+
+const METHODS=[
+  {t:"배달로 시켜먹기", m:"앱 켜고 5분 안에 주문 완료", key:"delivery"},
+  {t:"포장해서 집에서", m:"가는 길에 픽업, 집에서 편하게", key:"pickup"},
+  {t:"매장에서 바로", m:"줄 서도 좋음, 그냥 가서 먹기", key:"dinein"},
+  {t:"직접 만들어 먹기", m:"재료만 사서 셀프 조리", key:"cook"},
+];
+
+const EXCUSES=[
+  "어제 다이어트했으니까 오늘은 보상이 필요함",
+  "비 오는 날엔 이거 먹는 게 국룰임",
+  "월급 들어온 기념으로 한 끼는 괜찮음",
+  "주말인데 이 정도는 누려도 됨",
+  "스트레스 받았으니까 당연한 선택임",
+  "내일부터 다이어트니까 오늘만 먹는 거임",
+  "운동 갈 거니까 미리 채워두는 거임",
+  "이 동네 왔으면 이건 그냥 국룰임",
+  "한 끼 정도는 인생에 큰 영향 없음",
+  "먹고 후회하는 것보다 안 먹고 후회하는 게 더 큼",
+];
+
+const SLOTS=[
+  {key:"genre",  label:"오늘의 장르",  ic:"🎯", type:"genre"},
+  {key:"menu",   label:"구체 메뉴",    ic:"🍽️", type:"menu"},
+  {key:"method", label:"먹는 방법",    ic:"🚶", type:"method"},
+  {key:"excuse", label:"오늘의 핑계",  ic:"🗯️", type:"excuse"},
+];
+
+/* =================== STATE =================== */
+const state={results:{}, rolls:0};
+
+/* =================== AUDIO =================== */
+let actx=null;
+function beep(freq=440,dur=0.07,type="square",vol=0.04){
+  if(!document.getElementById("sfx").checked) return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type=type;o.frequency.value=freq;o.connect(g);g.connect(actx.destination);
+    g.gain.setValueAtTime(vol,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur);
+    o.start();o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+function tickSound(){beep(220+Math.random()*500,0.03,"square",0.025);}
+function winSound(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.12,"triangle",0.05),i*70));}
+
+/* =================== BUILD UI =================== */
+const slotsEl=document.getElementById("slots");
+SLOTS.forEach(s=>{
+  const row=document.createElement("div");
+  row.className="slot";row.dataset.key=s.key;
+  row.innerHTML=`
+    <div class="tag"><span class="ic">${s.ic}</span><span class="tx">${s.label}</span></div>
+    <div class="out placeholder" data-out>대기 중…</div>
+    <button class="spin-btn" data-spin>뽑기</button>`;
+  slotsEl.appendChild(row);
+});
+
+/* =================== HELPERS =================== */
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+function getRow(key){return slotsEl.querySelector(`.slot[data-key="${key}"]`);}
+function setOut(row,res,placeholder){
+  const out=row.querySelector("[data-out]");
+  if(placeholder){out.className="out placeholder";out.textContent="대기 중…";return;}
+  out.className="out";
+  out.innerHTML=`${res.t}${res.m?`<span class="meta">${res.m}</span>`:""}`;
+}
+
+function candidatesFor(key){
+  if(key==="genre"){
+    return Object.entries(GENRES).map(([name,g])=>({t:`${g.emoji} ${name}`,m:`${g.items.length}개 메뉴 후보`,_genre:name}));
+  }
+  if(key==="menu"){
+    const g=state.results.genre?._genre;
+    const list = g ? GENRES[g].items : Object.values(GENRES).flatMap(x=>x.items);
+    return list.map(x=>({t:x,m:g?`${g} 중에서`:""}));
+  }
+  if(key==="method") return METHODS;
+  if(key==="excuse") return EXCUSES.map(x=>({t:x}));
+  return [];
+}
+
+/* =================== ROLL =================== */
+function rollSlot(key,cb){
+  const row=getRow(key);
+  const out=row.querySelector("[data-out]");
+  const cands=candidatesFor(key);
+  if(!cands.length)return cb&&cb();
+
+  row.classList.remove("win");
+  row.classList.add("rolling");
+  let ticks=10+Math.floor(Math.random()*6), i=0;
+  const spin=()=>{
+    const r=pick(cands);
+    out.className="out";
+    out.innerHTML=typeof r.t==="string"?r.t:r;
+    tickSound();
+    i++;
+    if(i<ticks){setTimeout(spin,40+i*8);}
+    else{
+      const final=pick(cands);
+      finalize(key,final);
+      row.classList.remove("rolling");
+      row.classList.add("win");
+      setTimeout(()=>row.classList.remove("win"),900);
+      winSound();
+      cb&&cb();
+    }
+  };
+  spin();
+}
+
+function finalize(key,res){
+  state.results[key]=res;
+  setOut(getRow(key),res,false);
+  if(key==="genre"){
+    if(state.results.menu){delete state.results.menu;setOut(getRow("menu"),null,true);}
+  }
+  state.rolls++;
+  refresh();
+}
+
+/* =================== REFRESH UI =================== */
+function refresh(){
+  document.getElementById("statRolls").innerHTML=state.rolls+"<small>회</small>";
+
+  const g=state.results.genre;
+  document.getElementById("statGenre").innerHTML=g?g.t:'— <small>미정</small>';
+
+  const m=state.results.menu;
+  document.getElementById("statMenu").innerHTML=m?m.t:'— <small>미정</small>';
+  document.getElementById("presMenu").textContent=m?m.t:"아직 안 뽑음";
+  document.getElementById("presGenre").textContent=g?`${g.t} 카테고리`:"장르를 먼저 뽑아보세요";
+
+  const method=state.results.method;
+  document.getElementById("statMethod").innerHTML=method?method.t:'— <small>미정</small>';
+
+  const excuse=state.results.excuse;
+  document.getElementById("excuseText").textContent=excuse?excuse.t:"핑계가 필요하면 ‘오늘의 핑계’ 칸을 뽑아보세요.";
+
+  renderAction();
+}
+
+/* =================== ACTION ROW (배달앱 / 지도 / 쿠팡) =================== */
+function renderAction(){
+  const row=document.getElementById("actionRow");
+  const method=state.results.method;
+  const menu=state.results.menu;
+  const menuName=menu?menu.t:"";
+
+  if(!method){row.innerHTML="";return;}
+
+  if(method.key==="delivery"){
+    row.innerHTML=`
+      <p class="hint">‘${menuName||"오늘의 메뉴"}’ 검색해서 주문하세요.</p>
+      <div class="app-badges">
+        <a class="app-badge baemin" href="https://www.baemin.com/" target="_blank" rel="noopener">배민에서 보기</a>
+        <a class="app-badge coupangeats" href="https://www.coupangeats.com/" target="_blank" rel="noopener">쿠팡이츠</a>
+        <a class="app-badge yogiyo" href="https://www.yogiyo.co.kr/" target="_blank" rel="noopener">요기요</a>
+      </div>`;
+  }else if(method.key==="pickup"||method.key==="dinein"){
+    const q=encodeURIComponent((menuName||"맛집")+" 맛집");
+    row.innerHTML=`
+      <p class="hint">근처에서 ‘${menuName||"맛집"}’ 잘하는 곳 찾기</p>
+      <a class="map-btn" href="https://map.kakao.com/?q=${q}" target="_blank" rel="noopener">🗺️ 카카오맵에서 찾기</a>`;
+  }else if(method.key==="cook"){
+    const q=encodeURIComponent((menuName||"")+" 밀키트");
+    row.innerHTML=`
+      <p class="hint">재료 또는 밀키트로 바로 해결</p>
+      <a class="shop-btn" href="https://www.coupang.com/np/search?q=${q}" target="_blank" rel="noopener">🛒 쿠팡에서 재료 찾기</a>`;
+  }
+}
+
+/* =================== ROLL ALL =================== */
+function rollAll(){
+  let idx=0;
+  const seq=()=>{
+    if(idx>=SLOTS.length)return;
+    const key=SLOTS[idx].key;idx++;
+    rollSlot(key,()=>setTimeout(seq,90));
+  };
+  seq();
+}
+
+/* =================== EVENTS =================== */
+slotsEl.addEventListener("click",e=>{
+  const btn=e.target.closest("[data-spin]");
+  if(!btn)return;
+  const key=btn.closest(".slot").dataset.key;
+  rollSlot(key);
+});
+document.getElementById("rollAllBtn").addEventListener("click",rollAll);
+
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  state.results={};state.rolls=0;
+  SLOTS.forEach(s=>setOut(getRow(s.key),null,true));
+  document.getElementById("resultBox").classList.remove("show");
+  refresh();
+  beep(300,0.1,"square",0.04);
+});
+
+document.getElementById("copyBtn").addEventListener("click",()=>{
+  if(!Object.keys(state.results).length){
+    flashResult("아직 뽑은 게 없어요. ‘전체 한 번에 뽑기’ 먼저!");return;
+  }
+  let txt=`🍽️ 오늘 뭐 먹지 룰렛 결과\n`;
+  if(state.results.genre)txt+=`🎯 장르: ${state.results.genre.t}\n`;
+  if(state.results.menu)txt+=`🍽️ 메뉴: ${state.results.menu.t}\n`;
+  if(state.results.method)txt+=`🚶 방법: ${state.results.method.t}\n`;
+  if(state.results.excuse)txt+=`🗯️ 핑계: ${state.results.excuse.t}\n`;
+  txt+=`────────────────\n뽑힌 건 무조건 실행 💥`;
+  navigator.clipboard?.writeText(txt).then(
+    ()=>flashResult("클립보드에 복사 완료! 👇\n\n"+txt),
+    ()=>flashResult(txt)
+  );
+});
+function flashResult(msg){
+  const box=document.getElementById("resultBox");
+  box.classList.add("show");
+  box.textContent=msg;
+}
+
+refresh();
+</script>
+</body>
+</html>

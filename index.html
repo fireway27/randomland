@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>랜덤랜드 — 오늘의 선택, 우리가 대신 뽑아드립니다</title>
+<meta name="description" content="여행지부터 저녁 메뉴까지. 결정 장애는 랜덤랜드에 맡기세요." />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<style>
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css");
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500;700&display=swap");
+
+:root{
+  --paper:#F6EFDC;
+  --paper-2:#EFE4C9;
+  --ink:#241B2F;
+  --muted:#8C7E68;
+  --line:#D9C8A3;
+  --stamp:#E8432F;
+
+  --r-travel:#E8432F;
+  --r-food:#2E8B57;
+  --r-movie:#3457D5;
+  --r-drink:#E8A400;
+  --r-splurge:#8E5FD9;
+  --r-gift:#E85D9E;
+
+  --radius:14px;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:"Pretendard",system-ui,-apple-system,sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1160px;margin:0 auto;padding:22px 20px 70px;}
+.display{font-family:"Anton","Pretendard",sans-serif;}
+.mono{font-family:"JetBrains Mono",monospace;}
+
+/* ============ TOP BAR ============ */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 2px 18px;
+}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand .badge{
+  width:38px;height:38px;border-radius:9px;background:var(--ink);
+  color:var(--paper);display:grid;place-items:center;
+  font-family:"Anton";font-size:16px;transform:rotate(-6deg);
+}
+.brand .name{font-family:"Anton";font-size:22px;letter-spacing:.02em;}
+.brand .name span{color:var(--stamp);}
+.topbar nav{display:flex;gap:18px;font-size:13px;font-weight:700;color:var(--muted);}
+.topbar nav a{color:inherit;text-decoration:none;}
+.topbar nav a:hover{color:var(--ink);}
+
+/* ============ HERO ============ */
+.hero{
+  position:relative;border:2px solid var(--ink);border-radius:20px;
+  background:var(--paper-2);
+  padding:36px 32px;overflow:hidden;
+}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:
+    radial-gradient(circle at 8px 8px, rgba(36,27,47,.07) 1.5px, transparent 1.6px) ;
+  background-size:22px 22px;
+}
+.hero-stamp{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:800;letter-spacing:.06em;
+  border:2px dashed var(--ink);border-radius:999px;
+  padding:6px 14px;transform:rotate(-2deg);background:var(--paper);
+  position:relative;z-index:1;
+}
+.hero-stamp .pulse{width:8px;height:8px;border-radius:50%;background:var(--stamp);
+  animation:pulse 1.4s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.25;}}
+
+.hero h1{
+  font-family:"Anton";font-size:clamp(44px,9vw,92px);line-height:.95;
+  margin:18px 0 6px;letter-spacing:.01em;position:relative;z-index:1;
+}
+.hero h1 .L2{display:block;color:var(--stamp);
+  text-shadow:4px 4px 0 var(--ink);}
+.hero p.lede{
+  max-width:560px;font-size:15px;line-height:1.7;color:var(--ink);
+  position:relative;z-index:1;margin:14px 0 0;
+}
+.hero p.lede b{background:var(--stamp);color:var(--paper);padding:0 4px;border-radius:3px;}
+
+/* ============ DEPARTURE BOARD ============ */
+.board{
+  margin-top:26px;border-radius:12px;background:var(--ink);color:var(--paper);
+  padding:14px 16px;position:relative;z-index:1;
+}
+.board-head{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:11px;letter-spacing:.12em;color:#cdbfa0;font-weight:700;margin-bottom:8px;
+}
+.board-head .reroll{
+  background:var(--stamp);color:var(--paper);border:none;border-radius:7px;
+  font-family:"Pretendard";font-weight:800;font-size:11px;padding:6px 10px;cursor:pointer;
+}
+.board-head .reroll:hover{filter:brightness(1.08);}
+.board-rows{font-family:"JetBrains Mono",monospace;font-size:12.5px;display:flex;flex-direction:column;gap:5px;}
+.board-row{
+  display:grid;grid-template-columns:46px 1fr 70px 90px;gap:10px;
+  padding:5px 8px;border-radius:6px;align-items:center;
+}
+.board-row .no{color:#8d7f63;}
+.board-row .status{font-weight:700;text-align:right;}
+.board-row .status.open{color:#9be39d;}
+.board-row .status.soon{color:#7f7191;}
+.board-row .pickcol{text-align:right;font-weight:800;letter-spacing:.06em;}
+.board-row.picked{background:rgba(232,67,45,.18);outline:1px dashed var(--stamp);}
+.board-row.picked .pickcol{color:var(--stamp);}
+@media (max-width:560px){
+  .board-row{grid-template-columns:36px 1fr 56px;}
+  .board-row .pickcol{display:none;}
+}
+
+/* ============ TICKET GRID ============ */
+.section-title{
+  display:flex;align-items:baseline;gap:10px;margin:38px 0 16px;
+}
+.section-title h2{font-family:"Anton";font-size:26px;margin:0;letter-spacing:.02em;}
+.section-title span{font-size:12.5px;color:var(--muted);font-weight:700;}
+
+.tickets{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+@media (max-width:760px){.tickets{grid-template-columns:1fr;}}
+
+.ticket{
+  --accent:var(--ink);
+  display:flex;border:2px solid var(--ink);border-radius:var(--radius);
+  background:var(--paper-2);overflow:hidden;position:relative;
+  text-decoration:none;color:var(--ink);
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.ticket:hover{transform:translateY(-2px);box-shadow:6px 6px 0 var(--ink);}
+.ticket.soon{filter:saturate(.35);}
+.ticket.soon:hover{transform:none;box-shadow:none;cursor:default;}
+
+.stub{
+  flex:0 0 58px;background:var(--accent);position:relative;
+  display:flex;align-items:center;justify-content:center;
+  border-right:2px dashed rgba(255,255,255,.55);
+}
+.stub::before,.stub::after{
+  content:"";position:absolute;width:16px;height:16px;background:var(--paper);
+  border:2px solid var(--ink);border-radius:50%;right:-9px;
+}
+.stub::before{top:-9px;}
+.stub::after{bottom:-9px;}
+.stub .num{
+  font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--paper);
+  writing-mode:vertical-rl;letter-spacing:.18em;font-size:13px;
+}
+
+.tbody{flex:1;padding:16px 18px;display:flex;flex-direction:column;gap:8px;}
+.trow1{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.tname{font-size:19px;font-weight:800;letter-spacing:-.01em;}
+.tstatus{
+  font-size:10.5px;font-weight:800;letter-spacing:.08em;border-radius:999px;
+  padding:4px 9px;border:1.5px solid currentColor;white-space:nowrap;
+}
+.tstatus.open{color:var(--r-travel);}
+.tstatus.soon{color:var(--muted);}
+.tdesc{font-size:13px;color:#5b5066;line-height:1.55;min-height:38px;}
+.tmeta{display:flex;gap:14px;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);}
+.tmeta b{color:var(--ink);}
+.tcta{
+  margin-top:auto;display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;font-weight:800;color:var(--ink);
+}
+.tcta .arrow{transition:transform .15s;}
+.ticket:hover .tcta .arrow{transform:translateX(4px);}
+.ticket.soon .tcta{color:var(--muted);}
+
+/* per-ride accent */
+.ticket[data-ride="travel"]{--accent:var(--r-travel);}
+.ticket[data-ride="food"]{--accent:var(--r-food);}
+.ticket[data-ride="movie"]{--accent:var(--r-movie);}
+.ticket[data-ride="drink"]{--accent:var(--r-drink);}
+.ticket[data-ride="splurge"]{--accent:var(--r-splurge);}
+.ticket[data-ride="gift"]{--accent:var(--r-gift);}
+.ticket[data-ride="travel"] .tstatus.open{color:var(--r-travel);}
+.ticket[data-ride="food"] .tstatus.open{color:var(--r-food);}
+
+/* ============ AD SLOTS ============ */
+.ad{
+  margin:34px 0;border:2px dashed var(--line);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;
+  padding:22px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.06em;
+  text-align:center;background:rgba(255,255,255,.4);
+}
+.ad .adcode{font-family:"JetBrains Mono",monospace;font-size:11px;color:#b3a583;}
+.ad.leader{min-height:90px;}
+.ad.infeed{min-height:120px;}
+
+/* ============ TOAST ============ */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:10px;
+  font-size:13px;font-weight:700;opacity:0;transition:all .25s ease;pointer-events:none;
+  display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px -10px rgba(0,0,0,.4);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ============ FOOTER ============ */
+footer{margin-top:50px;border-top:2px solid var(--ink);padding-top:18px;
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  font-size:12px;color:var(--muted);}
+footer .fnote{max-width:480px;line-height:1.7;}
+footer a{color:var(--ink);font-weight:700;text-decoration:none;border-bottom:1.5px solid var(--ink);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="badge">R</div>
+      <div class="name">RANDOM<span>LAND</span></div>
+    </div>
+    <nav>
+      <a href="#tickets">전체 라이드</a>
+      <a href="#suggest">탑승권 제안하기</a>
+    </nav>
+  </div>
+
+  <!-- HERO -->
+  <header class="hero">
+    <span class="hero-stamp"><span class="pulse"></span>입장 무료 · 책임은 랜덤</span>
+    <h1>오늘의 선택,<span class="L2">랜덤이 한다</span></h1>
+    <p class="lede">여행지, 저녁 메뉴, 오늘 볼 영화, 술자리 게임까지 — 고민하던 시간을 0초로 줄여드립니다. 버튼 한 번이면 끝. <b>결과는 무조건 실행</b>이 룰입니다.</p>
+
+    <div class="board">
+      <div class="board-head">
+        <span>오늘의 운행 현황</span>
+        <button class="reroll" id="rerollBtn">오늘의 추천 다시 뽑기 🎲</button>
+      </div>
+      <div class="board-rows" id="boardRows"></div>
+    </div>
+  </header>
+
+  <!-- AD: leaderboard -->
+  <div class="ad leader">
+    <span>AD · 광고 영역</span>
+    <span class="adcode">&lt;!-- Google AdSense 728x90 / responsive unit --&gt;</span>
+  </div>
+
+  <!-- TICKETS -->
+  <div class="section-title" id="tickets">
+    <h2>오늘의 라이드 목록</h2>
+    <span>탑승하면 결과는 무조건 실행 ㅋㅋ</span>
+  </div>
+
+  <div class="tickets">
+
+    <a class="ticket" data-ride="travel" href="travel.html">
+      <div class="stub"><span class="num">NO. 01</span></div>
+      <div class="tbody">
+        <div class="trow1">
+          <span class="tname">도파민 여행 룰렛</span>
+          <span class="tstatus open">운행중</span>
+        </div>
+        <p class="tdesc">어디 갈지부터 첫 끼니, 밤 미션, 복귀까지 전부 랜덤으로 결정. 예산 계산기 + 제외권 포함.</p>
+        <div class="tmeta"><span>탑승 <b>1~5인</b></span><span>소요 <b>1박2일~</b></span></div>
+        <span class="tcta">타러 가기 <span class="arrow">→</span></span>
+      </div>
+    </a>
+
+    <a class="ticket" data-ride="food" href="food.html">
+      <div class="stub"><span class="num">NO. 02</span></div>
+      <div class="tbody">
+        <div class="trow1">
+          <span class="tname">오늘 뭐 먹지 룰렛</span>
+          <span class="tstatus open">운행중</span>
+        </div>
+        <p class="tdesc">장르 → 메뉴 → 먹는 방법까지 3단 슬롯으로 강제 확정. 핑계까지 같이 뽑아드림.</p>
+        <div class="tmeta"><span>탑승 <b>1인+</b></span><span>소요 <b>즉시</b></span></div>
+        <span class="tcta">타러 가기 <span class="arrow">→</span></span>
+      </div>
+    </a>
+
+    <a class="ticket soon" data-ride="movie" href="#" data-soon="뭐 볼까 룰렛">
+      <div class="stub"><span class="num">NO. 03</span></div>
+      <div class="tbody">
+        <div class="trow1">
+          <span class="tname">뭐 볼까 룰렛</span>
+          <span class="tstatus soon">공사중</span>
+        </div>
+        <p class="tdesc">30분 스크롤하다 결국 예전 본 거 트는 사람들을 위한 OTT 콘텐츠 랜덤 픽.</p>
+        <div class="tmeta"><span>탑승 <b>1인+</b></span><span>소요 <b>즉시</b></span></div>
+        <span class="tcta">곧 개장 <span class="arrow">→</span></span>
+      </div>
+    </a>
+
+    <a class="ticket soon" data-ride="drink" href="#" data-soon="술자리 룰렛">
+      <div class="stub"><span class="num">NO. 04</span></div>
+      <div class="tbody">
+        <div class="trow1">
+          <span class="tname">술자리 룰렛</span>
+          <span class="tstatus soon">공사중</span>
+        </div>
+        <p class="tdesc">오늘의 게임, 술 메뉴, 벌칙까지 랜덤으로. 분위기 싸해질 틈 없이.</p>
+        <div class="tmeta"><span>탑승 <b>2인+</b></span><span>소요 <b>즉시</b></span></div>
+        <span class="tcta">곧 개장 <span class="arrow">→</span></span>
+      </div>
+    </a>
+
+    <a class="ticket soon" data-ride="splurge" href="#" data-soon="지름 정당화 룰렛">
+      <div class="stub"><span class="num">NO. 05</span></div>
+      <div class="tbody">
+        <div class="trow1">
+          <span class="tname">지름 정당화 룰렛</span>
+          <span class="tstatus soon">공사중</span>
+        </div>
+        <p class="tdesc">장바구니에 오래 묵혀둔 그거, 사야 하는 이유를 랜덤으로 뽑아드립니다.</p>
+        <div class="tmeta"><span>탑승 <b>1인</b></span><span>소요 <b>즉시</b></span></div>
+        <span class="tcta">곧 개장 <span class="arrow">→</span></span>
+      </div>
+    </a>
+
+    <a class="ticket soon" data-ride="gift" href="#" data-soon="선물 뭐 사지 룰렛">
+      <div class="stub"><span class="num">NO. 06</span></div>
+      <div class="tbody">
+        <div class="trow1">
+          <span class="tname">선물 뭐 사지 룰렛</span>
+          <span class="tstatus soon">공사중</span>
+        </div>
+        <p class="tdesc">예산만 넣으면 카테고리부터 구체 아이템까지. 눈치 게임은 이제 그만.</p>
+        <div class="tmeta"><span>탑승 <b>1인</b></span><span>소요 <b>즉시</b></span></div>
+        <span class="tcta">곧 개장 <span class="arrow">→</span></span>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- AD: in-feed -->
+  <div class="ad infeed">
+    <span>AD · 광고 영역</span>
+    <span class="adcode">&lt;!-- in-feed unit, 라이드 그리드 하단 --&gt;</span>
+  </div>
+
+  <footer id="suggest">
+    <div class="fnote">
+      랜덤랜드의 모든 결과는 재미를 위한 것이며, 실제 의사결정의 책임은 탑승자 본인에게 있습니다.<br>
+      새로운 라이드 아이디어가 있다면 <a href="https://threads.net" target="_blank" rel="noopener">스레드 DM</a>으로 제안해주세요.
+    </div>
+    <div class="fnote">© RANDOM LAND · 일부 링크는 제휴 링크이며, 이를 통한 예약/구매 시 운영자가 일정 수수료를 받을 수 있습니다.</div>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---- ride registry (id, label, status) ---- */
+const RIDES=[
+  {id:"travel",  no:"01", name:"도파민 여행 룰렛",  status:"open", href:"travel.html"},
+  {id:"food",    no:"02", name:"오늘 뭐 먹지 룰렛", status:"open", href:"food.html"},
+  {id:"movie",   no:"03", name:"뭐 볼까 룰렛",      status:"soon", href:null},
+  {id:"drink",   no:"04", name:"술자리 룰렛",       status:"soon", href:null},
+  {id:"splurge", no:"05", name:"지름 정당화 룰렛",  status:"soon", href:null},
+  {id:"gift",    no:"06", name:"선물 뭐 사지 룰렛",status:"soon", href:null},
+];
+
+const boardRows=document.getElementById("boardRows");
+
+function renderBoard(){
+  boardRows.innerHTML="";
+  const openRides=RIDES.filter(r=>r.status==="open");
+  const pick=openRides[Math.floor(Math.random()*openRides.length)];
+  RIDES.forEach(r=>{
+    const row=document.createElement("div");
+    row.className="board-row"+(r.id===pick.id?" picked":"");
+    row.innerHTML=`
+      <span class="no">R${r.no}</span>
+      <span>${r.name}</span>
+      <span class="status ${r.status}">${r.status==="open"?"OPEN":"SOON"}</span>
+      <span class="pickcol">${r.id===pick.id?"오늘은 이거 →":""}</span>`;
+    if(r.id===pick.id){
+      row.style.cursor="pointer";
+      row.addEventListener("click",()=>{ if(r.href) location.href=r.href; });
+    }
+    boardRows.appendChild(row);
+  });
+}
+renderBoard();
+document.getElementById("rerollBtn").addEventListener("click",renderBoard);
+
+/* ---- soon toast ---- */
+const toast=document.getElementById("toast");
+let toastTimer=null;
+document.querySelectorAll(".ticket.soon").forEach(t=>{
+  t.addEventListener("click",(e)=>{
+    e.preventDefault();
+    const name=t.dataset.soon||"이 라이드";
+    toast.textContent=`🚧 ${name}는 공사중! 완성되면 가장 먼저 알려드릴게요.`;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>toast.classList.remove("show"),2200);
+  });
+});
+</script>
+</body>
+</html>
