@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>뭐 볼까 룰렛 — 랜덤랜드</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<style>
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css");
+
+:root{
+  --bg:#0a0e1f;
+  --panel:#121a33;
+  --panel-2:#192244;
+  --line:#2a3760;
+  --ink:#eef1fb;
+  --muted:#8c97c2;
+  --blue:#3457d5;
+  --violet:#9b6bff;
+  --gold:#ffd23d;
+  --teal:#3ddcc7;
+  --rad:18px;
+  --shadow:0 18px 50px -20px rgba(0,0,0,.8);
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:"Pretendard",system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(900px 500px at 10% -8%, rgba(52,87,213,.20), transparent 60%),
+    radial-gradient(800px 500px at 95% 0%, rgba(155,107,255,.15), transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  min-height:100dvh;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 20px 80px;}
+
+/* nav */
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;}
+.nav a:hover{color:var(--ink);}
+.nav .crumb{font-size:12px;color:var(--muted);font-weight:700;}
+.nav .crumb b{color:var(--gold);}
+
+/* hero */
+.hero{position:relative;border:1px solid var(--line);border-radius:24px;padding:30px 28px 26px;overflow:hidden;background:linear-gradient(150deg,#161f42 0%,#0a0e1f 70%);}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.04em;color:#0a0e1f;background:var(--teal);padding:6px 12px;border-radius:999px;}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--violet);box-shadow:0 0 0 3px rgba(155,107,255,.3);}
+h1{margin:16px 0 8px;font-size:clamp(30px,5.6vw,52px);line-height:1.02;font-weight:800;letter-spacing:-.02em;}
+h1 .hi{background:linear-gradient(92deg,var(--blue),var(--violet) 55%,var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.lede{color:var(--muted);max-width:600px;font-size:14.5px;line-height:1.65;margin:0;}
+
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px;}
+.stat{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:13px 15px;}
+.stat .k{font-size:11px;color:var(--muted);font-weight:700;}
+.stat .v{font-size:21px;font-weight:800;margin-top:4px;letter-spacing:-.01em;}
+.stat .v small{font-size:12px;color:var(--muted);font-weight:600;}
+@media (max-width:760px){.hero-stats{grid-template-columns:repeat(2,1fr);}}
+
+/* toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 18px;}
+.spacer{flex:1;}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:14px;border-radius:12px;padding:12px 18px;color:#0a0e1f;background:linear-gradient(92deg,var(--blue),var(--violet));box-shadow:0 10px 26px -10px rgba(52,87,213,.6);transition:transform .08s ease, filter .15s ease;}
+.btn:hover{filter:brightness(1.08);}
+.btn:active{transform:translateY(1px) scale(.99);}
+.btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:none;}
+.toggle{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);font-weight:700;cursor:pointer;user-select:none;}
+.toggle input{accent-color:var(--blue);width:16px;height:16px;}
+
+/* layout */
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;}
+@media (max-width:880px){.grid{grid-template-columns:1fr;}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:20px;box-shadow:var(--shadow);}
+.card h2{margin:0 0 4px;font-size:18px;font-weight:800;letter-spacing:-.01em;}
+.card .sub{margin:0 0 16px;font-size:12.5px;color:var(--muted);line-height:1.55;}
+
+/* slots */
+.slots{display:flex;flex-direction:column;gap:9px;}
+.slot{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:13px;padding:11px 12px;position:relative;overflow:hidden;}
+.slot .tag{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.02em;display:flex;align-items:center;gap:6px;}
+.slot .tag .ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.05);}
+.slot .out{font-size:15px;font-weight:700;min-height:20px;letter-spacing:-.01em;}
+.slot .out .meta{display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px;}
+.slot .out.placeholder{color:#3c4670;font-weight:600;}
+.slot.win{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue), 0 0 24px -6px rgba(52,87,213,.5);}
+.slot.rolling .out{color:var(--teal);filter:blur(.3px);}
+.spin-btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--teal);font-family:inherit;font-weight:800;font-size:12px;border-radius:9px;padding:8px 11px;cursor:pointer;transition:background .15s,transform .08s;white-space:nowrap;}
+.spin-btn:hover{background:rgba(61,220,199,.14);}
+.spin-btn:active{transform:scale(.95);}
+@media (max-width:600px){.slot{grid-template-columns:74px 1fr auto;}.slot .tag span.tx{display:none;}}
+
+/* prescription */
+.prescription{border-radius:14px;padding:18px;background:linear-gradient(140deg,rgba(155,107,255,.10),rgba(52,87,213,.08));border:1px solid var(--line);text-align:center;}
+.prescription .lbl{font-size:11px;color:var(--muted);font-weight:700;}
+.prescription .menu{font-size:24px;font-weight:800;margin:6px 0 2px;letter-spacing:-.01em;}
+.prescription .sub2{font-size:12.5px;color:var(--muted);}
+
+.excuse-box{margin-top:14px;background:var(--panel-2);border:1px dashed var(--line);border-radius:12px;padding:14px;font-size:13.5px;color:var(--ink);line-height:1.6;}
+.excuse-box .lbl{font-size:11px;color:var(--teal);font-weight:800;letter-spacing:.04em;display:block;margin-bottom:6px;}
+
+/* action */
+.action-row{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+.action-row .hint{font-size:11.5px;color:var(--muted);line-height:1.5;margin:0 0 4px;}
+.play-btn,.find-btn{display:block;text-align:center;border-radius:11px;padding:12px;font-weight:800;font-size:13px;text-decoration:none;border:1px solid var(--line);}
+.play-btn{background:linear-gradient(92deg,var(--blue),var(--violet));color:#fff;}
+.play-btn:hover{filter:brightness(1.08);}
+.find-btn{background:var(--panel-2);color:var(--ink);}
+.find-btn:hover{border-color:var(--teal);color:var(--teal);}
+
+/* ad */
+.ad{margin-top:18px;border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.04em;}
+.ad .adcode{display:block;margin-top:4px;font-family:monospace;font-size:11px;color:#3c4670;}
+
+.result-box{margin-top:14px;background:var(--panel-2);border:1px dashed var(--line);border-radius:12px;padding:14px;font-size:12.5px;color:var(--muted);white-space:pre-wrap;line-height:1.7;max-height:220px;overflow:auto;display:none;}
+.result-box.show{display:block;}
+
+.foot{margin-top:30px;text-align:center;font-size:12px;color:#3c4670;}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="nav">
+    <a href="index.html">← RANDOM LAND</a>
+    <span class="crumb">RIDE <b>NO. 03</b> · 뭐 볼까 룰렛</span>
+  </div>
+
+  <header class="hero">
+    <span class="eyebrow"><span class="dot"></span>오늘 판 주제 · 영상런</span>
+    <h1>30분 스크롤 끝,<br><span class="hi">오늘은 이걸로 정했다</span></h1>
+    <p class="lede">장르 → 플랫폼 → 무드 → 시청 미션까지 4단 슬롯으로 강제 확정. 더 이상 “뭐 볼지 정하다가 잠드는” 일은 없게.</p>
+
+    <div class="hero-stats">
+      <div class="stat"><div class="k">오늘의 장르</div><div class="v" id="statGenre">— <small>미정</small></div></div>
+      <div class="stat"><div class="k">시청 플랫폼</div><div class="v" id="statPlatform">— <small>미정</small></div></div>
+      <div class="stat"><div class="k">오늘의 무드</div><div class="v" id="statMood">— <small>미정</small></div></div>
+      <div class="stat"><div class="k">뽑기 기록</div><div class="v" id="statRolls">0<small>회</small></div></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <label class="toggle"><input type="checkbox" id="sfx" checked> 효과음</label>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="copyBtn">결과 복사</button>
+    <button class="btn ghost" id="resetBtn">초기화</button>
+    <button class="btn" id="rollAllBtn">⚡ 전체 한 번에 뽑기</button>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>시청 뽑기 콘솔</h2>
+      <p class="sub">위에서부터 차례로 뽑거나 ‘전체 한 번에 뽑기’로 끝내세요. 결과는 바로 그 플랫폼으로 이동할 수 있게 연결됩니다.</p>
+      <div class="slots" id="slots"></div>
+    </section>
+
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <section class="card">
+        <h2>오늘의 상영표</h2>
+        <p class="sub">뽑힌 조합대로 바로 시작하세요. 미션은 보너스입니다.</p>
+
+        <div class="prescription">
+          <div class="lbl">오늘 봐야 하는 것</div>
+          <div class="menu" id="presMenu">아직 안 뽑음</div>
+          <div class="sub2" id="presSub">장르를 먼저 뽑아보세요</div>
+        </div>
+
+        <div class="excuse-box">
+          <span class="lbl">시청 미션</span>
+          <span id="missionText">미션이 필요하면 ‘시청 미션’ 칸을 뽑아보세요.</span>
+        </div>
+
+        <div class="action-row" id="actionRow"></div>
+
+        <div class="ad">
+          AD · 광고 영역
+          <span class="adcode">&lt;!-- OTT 구독/통신 결합 카테고리 AdSense 또는 배너 --&gt;</span>
+        </div>
+
+        <div class="result-box" id="resultBox"></div>
+      </section>
+    </div>
+  </div>
+
+  <p class="foot">뭐 볼까 룰렛 · 뽑힌 건 무조건 실행 · 일부 링크는 제휴 링크입니다</p>
+</div>
+
+<script>
+const GENRES=[
+  {t:"액션",emoji:"🔥"},{t:"코미디",emoji:"😂"},{t:"로맨스",emoji:"💕"},
+  {t:"스릴러/미스터리",emoji:"🕵️"},{t:"SF/판타지",emoji:"🚀"},{t:"애니메이션",emoji:"🎨"},
+  {t:"다큐멘터리",emoji:"🎥"},{t:"공포",emoji:"👻"},{t:"범죄/느와르",emoji:"🕶️"},{t:"가족",emoji:"👨‍👩‍👧"},
+];
+
+const PLATFORMS=[
+  {t:"넷플릭스", emoji:"🔴", url:"https://www.netflix.com/kr/"},
+  {t:"디즈니+",  emoji:"⭐", url:"https://www.disneyplus.com/ko-kr"},
+  {t:"왓챠",     emoji:"🍿", url:"https://watcha.com/"},
+  {t:"티빙",     emoji:"📺", url:"https://www.tving.com/"},
+  {t:"웨이브",   emoji:"🌊", url:"https://www.wavve.com/"},
+  {t:"쿠팡플레이", emoji:"📦", url:"https://www.coupangplay.com/"},
+  {t:"유튜브(무료)", emoji:"▶️", url:"https://www.youtube.com/"},
+];
+
+const MOODS=[
+  {t:"혼자 몰입", m:"불 끄고 집중 모드"},
+  {t:"연인과 함께", m:"같은 거 보고 같은 반응 하기"},
+  {t:"가족과 함께", m:"리모컨 양보는 없음"},
+  {t:"야식과 함께", m:"먹으면서 보는 게 국룰"},
+  {t:"틀어놓고 잠들기용", m:"내용보다 분위기가 중요"},
+  {t:"본방 텐션으로", m:"실시간 반응 필수"},
+];
+
+const MISSIONS=[
+  {t:"결말 예측하고 시작, 끝나고 맞았는지 체크"},
+  {t:"리뷰·평점 절대 검색 금지"},
+  {t:"1.5배속 금지, 정속 시청"},
+  {t:"엔딩 크레딧까지 다 보기"},
+  {t:"주인공 이름만 보고 끝까지 가기"},
+  {t:"팝콘/맥주 세팅 끝내고 시작"},
+  {t:"스포 채팅방 30분간 차단"},
+];
+
+const SLOTS=[
+  {key:"genre",   label:"오늘의 장르", ic:"🎯", type:"genre"},
+  {key:"platform",label:"시청 플랫폼", ic:"📡", type:"platform"},
+  {key:"mood",    label:"오늘의 무드", ic:"🎭", type:"mood"},
+  {key:"mission", label:"시청 미션",   ic:"🗯️", type:"mission"},
+];
+
+const state={results:{}, rolls:0};
+
+let actx=null;
+function beep(freq=440,dur=0.07,type="square",vol=0.04){
+  if(!document.getElementById("sfx").checked) return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type=type;o.frequency.value=freq;o.connect(g);g.connect(actx.destination);
+    g.gain.setValueAtTime(vol,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur);
+    o.start();o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+function tickSound(){beep(220+Math.random()*500,0.03,"square",0.025);}
+function winSound(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.12,"triangle",0.05),i*70));}
+
+const slotsEl=document.getElementById("slots");
+SLOTS.forEach(s=>{
+  const row=document.createElement("div");
+  row.className="slot";row.dataset.key=s.key;
+  row.innerHTML=`
+    <div class="tag"><span class="ic">${s.ic}</span><span class="tx">${s.label}</span></div>
+    <div class="out placeholder" data-out>대기 중…</div>
+    <button class="spin-btn" data-spin>뽑기</button>`;
+  slotsEl.appendChild(row);
+});
+
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+function getRow(key){return slotsEl.querySelector(`.slot[data-key="${key}"]`);}
+function label(item){
+  if(item.emoji) return `${item.emoji} ${item.t}`;
+  return item.t;
+}
+function setOut(row,res,placeholder){
+  const out=row.querySelector("[data-out]");
+  if(placeholder){out.className="out placeholder";out.textContent="대기 중…";return;}
+  out.className="out";
+  out.innerHTML=`${label(res)}${res.m?`<span class="meta">${res.m}</span>`:""}`;
+}
+
+function candidatesFor(key){
+  if(key==="genre")return GENRES;
+  if(key==="platform")return PLATFORMS;
+  if(key==="mood")return MOODS;
+  if(key==="mission")return MISSIONS;
+  return [];
+}
+
+function rollSlot(key,cb){
+  const row=getRow(key);
+  const out=row.querySelector("[data-out]");
+  const cands=candidatesFor(key);
+  if(!cands.length)return cb&&cb();
+
+  row.classList.remove("win");
+  row.classList.add("rolling");
+  let ticks=10+Math.floor(Math.random()*6), i=0;
+  const spin=()=>{
+    const r=pick(cands);
+    out.className="out";
+    out.innerHTML=label(r);
+    tickSound();
+    i++;
+    if(i<ticks){setTimeout(spin,40+i*8);}
+    else{
+      const final=pick(cands);
+      finalize(key,final);
+      row.classList.remove("rolling");
+      row.classList.add("win");
+      setTimeout(()=>row.classList.remove("win"),900);
+      winSound();
+      cb&&cb();
+    }
+  };
+  spin();
+}
+
+function finalize(key,res){
+  state.results[key]=res;
+  setOut(getRow(key),res,false);
+  state.rolls++;
+  refresh();
+}
+
+function refresh(){
+  document.getElementById("statRolls").innerHTML=state.rolls+"<small>회</small>";
+
+  const g=state.results.genre;
+  document.getElementById("statGenre").innerHTML=g?label(g):'— <small>미정</small>';
+
+  const p=state.results.platform;
+  document.getElementById("statPlatform").innerHTML=p?label(p):'— <small>미정</small>';
+
+  const mo=state.results.mood;
+  document.getElementById("statMood").innerHTML=mo?mo.t:'— <small>미정</small>';
+
+  document.getElementById("presMenu").textContent = (g&&p) ? `${g.t} · ${p.t}` : (g?g.t:(p?p.t:"아직 안 뽑음"));
+  document.getElementById("presSub").textContent = mo ? `오늘의 무드: ${mo.t}` : "플랫폼과 무드까지 뽑아보세요";
+
+  const mi=state.results.mission;
+  document.getElementById("missionText").textContent = mi ? mi.t : "미션이 필요하면 ‘시청 미션’ 칸을 뽑아보세요.";
+
+  renderAction();
+}
+
+function renderAction(){
+  const row=document.getElementById("actionRow");
+  const p=state.results.platform;
+  const g=state.results.genre;
+  if(!p){row.innerHTML="";return;}
+  const q=encodeURIComponent((g?g.t+" ":"")+"추천");
+  row.innerHTML=`
+    <a class="play-btn" href="${p.url}" target="_blank" rel="noopener">${label(p)} 바로가기</a>
+    <a class="find-btn" href="https://www.justwatch.com/kr/search?q=${q}" target="_blank" rel="noopener">🔎 어디서 볼 수 있는지 더 찾기</a>`;
+}
+
+function rollAll(){
+  let idx=0;
+  const seq=()=>{
+    if(idx>=SLOTS.length)return;
+    const key=SLOTS[idx].key;idx++;
+    rollSlot(key,()=>setTimeout(seq,90));
+  };
+  seq();
+}
+
+slotsEl.addEventListener("click",e=>{
+  const btn=e.target.closest("[data-spin]");
+  if(!btn)return;
+  rollSlot(btn.closest(".slot").dataset.key);
+});
+document.getElementById("rollAllBtn").addEventListener("click",rollAll);
+
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  state.results={};state.rolls=0;
+  SLOTS.forEach(s=>setOut(getRow(s.key),null,true));
+  document.getElementById("resultBox").classList.remove("show");
+  refresh();
+  beep(300,0.1,"square",0.04);
+});
+
+document.getElementById("copyBtn").addEventListener("click",()=>{
+  if(!Object.keys(state.results).length){
+    flashResult("아직 뽑은 게 없어요. ‘전체 한 번에 뽑기’ 먼저!");return;
+  }
+  let txt=`🎬 뭐 볼까 룰렛 결과\n`;
+  if(state.results.genre)txt+=`🎯 장르: ${state.results.genre.t}\n`;
+  if(state.results.platform)txt+=`📡 플랫폼: ${state.results.platform.t}\n`;
+  if(state.results.mood)txt+=`🎭 무드: ${state.results.mood.t}\n`;
+  if(state.results.mission)txt+=`🗯️ 미션: ${state.results.mission.t}\n`;
+  txt+=`────────────────\n뽑힌 건 무조건 실행 💥`;
+  navigator.clipboard?.writeText(txt).then(
+    ()=>flashResult("클립보드에 복사 완료! 👇\n\n"+txt),
+    ()=>flashResult(txt)
+  );
+});
+function flashResult(msg){
+  const box=document.getElementById("resultBox");
+  box.classList.add("show");
+  box.textContent=msg;
+}
+
+refresh();
+</script>
+</body>
+</html>

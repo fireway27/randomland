@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>술자리 룰렛 — 랜덤랜드</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<style>
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css");
+
+:root{
+  --bg:#1a1206;
+  --panel:#2a1d0c;
+  --panel-2:#352511;
+  --line:#4a3517;
+  --ink:#fdf3e4;
+  --muted:#c2a878;
+  --amber:#ffb627;
+  --red:#ff5c5c;
+  --lime:#b6e84b;
+  --rad:18px;
+  --shadow:0 18px 50px -20px rgba(0,0,0,.8);
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:"Pretendard",system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(900px 500px at 10% -8%, rgba(255,182,39,.18), transparent 60%),
+    radial-gradient(800px 500px at 95% 0%, rgba(255,92,92,.14), transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  min-height:100dvh;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 20px 80px;}
+
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;}
+.nav a:hover{color:var(--ink);}
+.nav .crumb{font-size:12px;color:var(--muted);font-weight:700;}
+.nav .crumb b{color:var(--amber);}
+
+.hero{position:relative;border:1px solid var(--line);border-radius:24px;padding:30px 28px 26px;overflow:hidden;background:linear-gradient(150deg,#2e1f0e 0%,#1a1206 70%);}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.04em;color:#1a1206;background:var(--lime);padding:6px 12px;border-radius:999px;}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(255,92,92,.3);}
+h1{margin:16px 0 8px;font-size:clamp(30px,5.6vw,52px);line-height:1.02;font-weight:800;letter-spacing:-.02em;}
+h1 .hi{background:linear-gradient(92deg,var(--amber),var(--red) 55%,var(--lime));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.lede{color:var(--muted);max-width:600px;font-size:14.5px;line-height:1.65;margin:0;}
+
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px;}
+.stat{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:13px 15px;}
+.stat .k{font-size:11px;color:var(--muted);font-weight:700;}
+.stat .v{font-size:21px;font-weight:800;margin-top:4px;letter-spacing:-.01em;}
+.stat .v small{font-size:12px;color:var(--muted);font-weight:600;}
+@media (max-width:760px){.hero-stats{grid-template-columns:repeat(2,1fr);}}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 18px;}
+.spacer{flex:1;}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:14px;border-radius:12px;padding:12px 18px;color:#1a1206;background:linear-gradient(92deg,var(--amber),var(--red));box-shadow:0 10px 26px -10px rgba(255,92,92,.6);transition:transform .08s ease, filter .15s ease;}
+.btn:hover{filter:brightness(1.06);}
+.btn:active{transform:translateY(1px) scale(.99);}
+.btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:none;}
+.toggle{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);font-weight:700;cursor:pointer;user-select:none;}
+.toggle input{accent-color:var(--amber);width:16px;height:16px;}
+
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;}
+@media (max-width:880px){.grid{grid-template-columns:1fr;}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:20px;box-shadow:var(--shadow);}
+.card h2{margin:0 0 4px;font-size:18px;font-weight:800;letter-spacing:-.01em;}
+.card .sub{margin:0 0 16px;font-size:12.5px;color:var(--muted);line-height:1.55;}
+
+.slots{display:flex;flex-direction:column;gap:9px;}
+.slot{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:13px;padding:11px 12px;position:relative;overflow:hidden;}
+.slot .tag{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.02em;display:flex;align-items:center;gap:6px;}
+.slot .tag .ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.05);}
+.slot .out{font-size:15px;font-weight:700;min-height:20px;letter-spacing:-.01em;}
+.slot .out .meta{display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px;}
+.slot .out.placeholder{color:#6b4f24;font-weight:600;}
+.slot.win{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber), 0 0 24px -6px rgba(255,182,39,.5);}
+.slot.rolling .out{color:var(--lime);filter:blur(.3px);}
+.spin-btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--lime);font-family:inherit;font-weight:800;font-size:12px;border-radius:9px;padding:8px 11px;cursor:pointer;transition:background .15s,transform .08s;white-space:nowrap;}
+.spin-btn:hover{background:rgba(182,232,75,.14);}
+.spin-btn:active{transform:scale(.95);}
+@media (max-width:600px){.slot{grid-template-columns:74px 1fr auto;}.slot .tag span.tx{display:none;}}
+
+.prescription{border-radius:14px;padding:18px;background:linear-gradient(140deg,rgba(255,182,39,.10),rgba(255,92,92,.07));border:1px solid var(--line);text-align:center;}
+.prescription .lbl{font-size:11px;color:var(--muted);font-weight:700;}
+.prescription .menu{font-size:24px;font-weight:800;margin:6px 0 2px;letter-spacing:-.01em;}
+.prescription .sub2{font-size:12.5px;color:var(--muted);}
+
+.excuse-box{margin-top:14px;background:var(--panel-2);border:1px dashed var(--line);border-radius:12px;padding:14px;font-size:13.5px;color:var(--ink);line-height:1.6;}
+.excuse-box .lbl{font-size:11px;color:var(--lime);font-weight:800;letter-spacing:.04em;display:block;margin-bottom:6px;}
+
+.action-row{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+.action-row .hint{font-size:11.5px;color:var(--muted);line-height:1.5;margin:0 0 4px;}
+.app-badges{display:flex;flex-wrap:wrap;gap:8px;}
+.app-badge{flex:1;min-width:96px;text-align:center;border-radius:11px;padding:11px 8px;font-size:12.5px;font-weight:800;text-decoration:none;border:1px solid var(--line);transition:filter .15s,transform .08s;}
+.app-badge:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.app-badge.baemin{background:#2AC1BC;color:#06302e;}
+.app-badge.coupangeats{background:#5b3df5;color:#fff;}
+.app-badge.yogiyo{color:#fff;background:#FA0050;}
+
+.ad{margin-top:18px;border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.04em;}
+.ad .adcode{display:block;margin-top:4px;font-family:monospace;font-size:11px;color:#6b4f24;}
+
+.result-box{margin-top:14px;background:var(--panel-2);border:1px dashed var(--line);border-radius:12px;padding:14px;font-size:12.5px;color:var(--muted);white-space:pre-wrap;line-height:1.7;max-height:220px;overflow:auto;display:none;}
+.result-box.show{display:block;}
+
+.foot{margin-top:30px;text-align:center;font-size:11.5px;color:#8a6a3b;line-height:1.7;}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="nav">
+    <a href="index.html">← RANDOM LAND</a>
+    <span class="crumb">RIDE <b>NO. 04</b> · 술자리 룰렛</span>
+  </div>
+
+  <header class="hero">
+    <span class="eyebrow"><span class="dot"></span>오늘 판 주제 · 술자리런</span>
+    <h1>분위기 싸해질 틈 없이,<br><span class="hi">오늘 술자리는 이렇게</span></h1>
+    <p class="lede">주종 → 게임 → 오늘의 미션 → 안주까지 4단 슬롯으로 강제 확정. 게임 룰은 자동으로 같이 안내해드립니다.</p>
+
+    <div class="hero-stats">
+      <div class="stat"><div class="k">오늘의 주종</div><div class="v" id="statDrink">— <small>미정</small></div></div>
+      <div class="stat"><div class="k">술자리 게임</div><div class="v" id="statGame">— <small>미정</small></div></div>
+      <div class="stat"><div class="k">오늘의 안주</div><div class="v" id="statAnju">— <small>미정</small></div></div>
+      <div class="stat"><div class="k">뽑기 기록</div><div class="v" id="statRolls">0<small>회</small></div></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <label class="toggle"><input type="checkbox" id="nonAlc"> 오늘은 논알콜로</label>
+    <label class="toggle"><input type="checkbox" id="sfx" checked> 효과음</label>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="copyBtn">결과 복사</button>
+    <button class="btn ghost" id="resetBtn">초기화</button>
+    <button class="btn" id="rollAllBtn">⚡ 전체 한 번에 뽑기</button>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>술자리 뽑기 콘솔</h2>
+      <p class="sub">위에서부터 차례로 뽑거나 ‘전체 한 번에 뽑기’로 끝내세요. 미션은 게임에서 진 사람이 수행합니다.</p>
+      <div class="slots" id="slots"></div>
+    </section>
+
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <section class="card">
+        <h2>오늘의 세팅</h2>
+        <p class="sub">뽑힌 조합대로 바로 시작하세요.</p>
+
+        <div class="prescription">
+          <div class="lbl">오늘의 메인 주종</div>
+          <div class="menu" id="presMenu">아직 안 뽑음</div>
+          <div class="sub2" id="presSub">주종을 먼저 뽑아보세요</div>
+        </div>
+
+        <div class="excuse-box">
+          <span class="lbl">게임 룰 &amp; 미션</span>
+          <span id="ruleText">게임을 뽑으면 룰이 여기 나옵니다.</span>
+        </div>
+
+        <div class="action-row" id="actionRow"></div>
+
+        <div class="ad">
+          AD · 광고 영역
+          <span class="adcode">&lt;!-- 주류/안주 카테고리 AdSense 또는 배너 --&gt;</span>
+        </div>
+
+        <div class="result-box" id="resultBox"></div>
+      </section>
+    </div>
+  </div>
+
+  <p class="foot">술자리 룰렛 · 뽑힌 건 무조건 실행 · 일부 링크는 제휴 링크입니다<br>
+  음주는 적당히, 음주 후 운전은 절대 금지. 모든 게임·미션은 참가자 동의 하에 진행하세요.</p>
+</div>
+
+<script>
+const DRINKS=[
+  {t:"소주", emoji:"🍶", m:"깔끔하게 시작", alcohol:true},
+  {t:"맥주", emoji:"🍺", m:"치킨엔 역시 이거", alcohol:true},
+  {t:"하이볼", emoji:"🥃", m:"가볍게 마시고 싶을 때", alcohol:true},
+  {t:"막걸리", emoji:"🍶", m:"안주 부담 없이", alcohol:true},
+  {t:"와인", emoji:"🍷", m:"분위기 잡고 싶을 때", alcohol:true},
+  {t:"칵테일", emoji:"🍸", m:"기분 내고 싶은 날", alcohol:true},
+  {t:"무알코올 맥주", emoji:"🍺", m:"맥주 느낌만 즐기기", alcohol:false},
+  {t:"탄산수+라임", emoji:"🥤", m:"가볍고 깔끔하게", alcohol:false},
+  {t:"목테일", emoji:"🍹", m:"논알콜로 분위기는 풀로", alcohol:false},
+  {t:"콤부차", emoji:"🍵", m:"건강하게 한 잔", alcohol:false},
+];
+
+const GAMES=[
+  {t:"369게임", m:"숫자에 3·6·9가 들어가면 손바닥 박수. 못 친 사람이 미션 수행"},
+  {t:"눈치게임", m:"순서 없이 동시에 숫자 외치기. 마지막으로 외친 사람이 미션 수행"},
+  {t:"손병호 게임", m:"‘~한 사람’ 기준에 맞으면 손가락 접기. 다 접은 사람이 미션 수행"},
+  {t:"진실게임", m:"돌아가며 질문 하나씩. 대답 못 하거나 거짓말하면 미션 수행"},
+  {t:"마피아", m:"역할 나눠서 추리극. 정체 들킨 마피아(또는 패배 팀)가 미션 수행"},
+  {t:"컵쌓기 게임", m:"손가락 하나로 컵 쌓기 대결. 먼저 무너뜨린 사람이 미션 수행"},
+  {t:"라이어 게임", m:"한 명만 다른 제시어를 받음. 라이어로 들키면 미션 수행"},
+  {t:"빙고", m:"5x5 빙고판에 단어 채우고 먼저 줄 맞춘 사람은 미션 면제, 마지막 사람이 수행"},
+];
+
+const MISSIONS=[
+  {t:"노래 한 소절 부르기"},
+  {t:"최근 받은 카톡 중 하나 읽어주기"},
+  {t:"휴대폰 배경화면 공개"},
+  {t:"성대모사 한 번 하기"},
+  {t:"오늘 있었던 웃긴 일 얘기하기"},
+  {t:"다음 안주 고르는 권한 양보"},
+  {t:"8초 댄스"},
+  {t:"별명 하나 받기"},
+  {t:"최근 검색어 3개 공개"},
+  {t:"다음 라운드 진행자 맡기"},
+];
+
+const ANJU=[
+  {t:"치킨", emoji:"🍗"},{t:"골뱅이무침", emoji:"🦑"},{t:"감자튀김", emoji:"🍟"},
+  {t:"노가리", emoji:"🐟"},{t:"떡볶이", emoji:"🌶️"},{t:"오징어튀김", emoji:"🦑"},
+  {t:"곱창", emoji:"🔥"},{t:"부침개", emoji:"🥞"},{t:"마른안주모둠", emoji:"🥜"},
+  {t:"닭발", emoji:"🌶️"},{t:"두부김치", emoji:"🥘"},{t:"계란말이", emoji:"🍳"},
+];
+
+const SLOTS=[
+  {key:"drink",   label:"오늘의 주종",   ic:"🍶", type:"drink"},
+  {key:"game",    label:"술자리 게임",   ic:"🎲", type:"game"},
+  {key:"mission", label:"오늘의 미션",   ic:"🗯️", type:"mission"},
+  {key:"anju",    label:"오늘의 안주",   ic:"🍗", type:"anju"},
+];
+
+const state={results:{}, rolls:0};
+
+let actx=null;
+function beep(freq=440,dur=0.07,type="square",vol=0.04){
+  if(!document.getElementById("sfx").checked) return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type=type;o.frequency.value=freq;o.connect(g);g.connect(actx.destination);
+    g.gain.setValueAtTime(vol,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur);
+    o.start();o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+function tickSound(){beep(220+Math.random()*500,0.03,"square",0.025);}
+function winSound(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.12,"triangle",0.05),i*70));}
+
+const slotsEl=document.getElementById("slots");
+SLOTS.forEach(s=>{
+  const row=document.createElement("div");
+  row.className="slot";row.dataset.key=s.key;
+  row.innerHTML=`
+    <div class="tag"><span class="ic">${s.ic}</span><span class="tx">${s.label}</span></div>
+    <div class="out placeholder" data-out>대기 중…</div>
+    <button class="spin-btn" data-spin>뽑기</button>`;
+  slotsEl.appendChild(row);
+});
+
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+function getRow(key){return slotsEl.querySelector(`.slot[data-key="${key}"]`);}
+function label(item){return item.emoji?`${item.emoji} ${item.t}`:item.t;}
+function setOut(row,res,placeholder){
+  const out=row.querySelector("[data-out]");
+  if(placeholder){out.className="out placeholder";out.textContent="대기 중…";return;}
+  out.className="out";
+  out.innerHTML=`${label(res)}${res.m?`<span class="meta">${res.m}</span>`:""}`;
+}
+
+function candidatesFor(key){
+  if(key==="drink"){
+    const onlyNonAlc=document.getElementById("nonAlc").checked;
+    return onlyNonAlc ? DRINKS.filter(d=>!d.alcohol) : DRINKS;
+  }
+  if(key==="game")return GAMES;
+  if(key==="mission")return MISSIONS;
+  if(key==="anju")return ANJU;
+  return [];
+}
+
+function rollSlot(key,cb){
+  const row=getRow(key);
+  const out=row.querySelector("[data-out]");
+  const cands=candidatesFor(key);
+  if(!cands.length)return cb&&cb();
+
+  row.classList.remove("win");
+  row.classList.add("rolling");
+  let ticks=10+Math.floor(Math.random()*6), i=0;
+  const spin=()=>{
+    const r=pick(cands);
+    out.className="out";
+    out.innerHTML=label(r);
+    tickSound();
+    i++;
+    if(i<ticks){setTimeout(spin,40+i*8);}
+    else{
+      const final=pick(cands);
+      finalize(key,final);
+      row.classList.remove("rolling");
+      row.classList.add("win");
+      setTimeout(()=>row.classList.remove("win"),900);
+      winSound();
+      cb&&cb();
+    }
+  };
+  spin();
+}
+
+function finalize(key,res){
+  state.results[key]=res;
+  setOut(getRow(key),res,false);
+  state.rolls++;
+  refresh();
+}
+
+function refresh(){
+  document.getElementById("statRolls").innerHTML=state.rolls+"<small>회</small>";
+
+  const d=state.results.drink;
+  document.getElementById("statDrink").innerHTML=d?label(d):'— <small>미정</small>';
+  document.getElementById("presMenu").textContent=d?label(d):"아직 안 뽑음";
+  document.getElementById("presSub").textContent=d?d.m:"주종을 먼저 뽑아보세요";
+
+  const g=state.results.game;
+  document.getElementById("statGame").innerHTML=g?g.t:'— <small>미정</small>';
+
+  const mi=state.results.mission;
+  const ruleEl=document.getElementById("ruleText");
+  if(g&&mi)ruleEl.textContent=`${g.t}: ${g.m}. 걸린 사람 미션 → "${mi.t}"`;
+  else if(g)ruleEl.textContent=`${g.t}: ${g.m}`;
+  else if(mi)ruleEl.textContent=`오늘의 미션: ${mi.t} (게임을 뽑으면 누가 하는지 정해져요)`;
+  else ruleEl.textContent="게임을 뽑으면 룰이 여기 나옵니다.";
+
+  const a=state.results.anju;
+  document.getElementById("statAnju").innerHTML=a?label(a):'— <small>미정</small>';
+
+  renderAction();
+}
+
+function renderAction(){
+  const row=document.getElementById("actionRow");
+  const a=state.results.anju;
+  if(!a){row.innerHTML="";return;}
+  row.innerHTML=`
+    <p class="hint">‘${a.t}’ 시켜서 바로 세팅하세요.</p>
+    <div class="app-badges">
+      <a class="app-badge baemin" href="https://www.baemin.com/" target="_blank" rel="noopener">배민에서 보기</a>
+      <a class="app-badge coupangeats" href="https://www.coupangeats.com/" target="_blank" rel="noopener">쿠팡이츠</a>
+      <a class="app-badge yogiyo" href="https://www.yogiyo.co.kr/" target="_blank" rel="noopener">요기요</a>
+    </div>`;
+}
+
+function rollAll(){
+  let idx=0;
+  const seq=()=>{
+    if(idx>=SLOTS.length)return;
+    const key=SLOTS[idx].key;idx++;
+    rollSlot(key,()=>setTimeout(seq,90));
+  };
+  seq();
+}
+
+slotsEl.addEventListener("click",e=>{
+  const btn=e.target.closest("[data-spin]");
+  if(!btn)return;
+  rollSlot(btn.closest(".slot").dataset.key);
+});
+document.getElementById("rollAllBtn").addEventListener("click",rollAll);
+
+document.getElementById("nonAlc").addEventListener("change",()=>{
+  if(state.results.drink){delete state.results.drink;setOut(getRow("drink"),null,true);refresh();}
+});
+
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  state.results={};state.rolls=0;
+  SLOTS.forEach(s=>setOut(getRow(s.key),null,true));
+  document.getElementById("resultBox").classList.remove("show");
+  refresh();
+  beep(300,0.1,"square",0.04);
+});
+
+document.getElementById("copyBtn").addEventListener("click",()=>{
+  if(!Object.keys(state.results).length){
+    flashResult("아직 뽑은 게 없어요. ‘전체 한 번에 뽑기’ 먼저!");return;
+  }
+  let txt=`🍻 술자리 룰렛 결과\n`;
+  if(state.results.drink)txt+=`🍶 주종: ${state.results.drink.t}\n`;
+  if(state.results.game)txt+=`🎲 게임: ${state.results.game.t} (${state.results.game.m})\n`;
+  if(state.results.mission)txt+=`🗯️ 미션: ${state.results.mission.t}\n`;
+  if(state.results.anju)txt+=`🍗 안주: ${state.results.anju.t}\n`;
+  txt+=`────────────────\n뽑힌 건 무조건 실행 💥`;
+  navigator.clipboard?.writeText(txt).then(
+    ()=>flashResult("클립보드에 복사 완료! 👇\n\n"+txt),
+    ()=>flashResult(txt)
+  );
+});
+function flashResult(msg){
+  const box=document.getElementById("resultBox");
+  box.classList.add("show");
+  box.textContent=msg;
+}
+
+refresh();
+</script>
+</body>
+</html>
