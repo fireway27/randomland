@@ -471,6 +471,13 @@ const state = {
 
 /* =================== AUDIO =================== */
 let actx=null;
+/* pre-warm AudioContext on first touch so it does not block the click handler later */
+document.addEventListener("pointerdown",()=>{
+  if(!actx){
+    try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  }
+},{once:true});
+
 function beep(freq=440,dur=0.07,type="square",vol=0.04){
   if(!document.getElementById("sfx").checked) return;
   try{
@@ -705,7 +712,7 @@ slotsEl.addEventListener("click",e=>{
     flashNeedDest(btn.closest(".slot"));return;
   }
   state._boomed=false;
-  rollSlot(key);
+  setTimeout(()=>rollSlot(key),0);
 });
 
 function flashNeedDest(row){
@@ -716,7 +723,7 @@ function flashNeedDest(row){
   setTimeout(()=>{if(!state.results[row.dataset.key])out.textContent="대기 중…";},1200);
 }
 
-document.getElementById("rollAllBtn").addEventListener("click",rollAll);
+document.getElementById("rollAllBtn").addEventListener("click",()=>setTimeout(rollAll,0));
 
 document.getElementById("people").addEventListener("change",recalcBudget);
 document.getElementById("budgetGoal").addEventListener("change",recalcBudget);
